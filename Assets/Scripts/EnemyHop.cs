@@ -1,7 +1,8 @@
 using UnityEngine;
 
+[DisallowMultipleComponent]
 [RequireComponent(typeof(Rigidbody2D), typeof(Collider2D))]
-public sealed class EnemyHop : MonoBehaviour
+public class EnemyHop : MonoBehaviour
 {
     [SerializeField] private Rigidbody2D player;
     [SerializeField] private LayerMask groundLayer;
@@ -20,7 +21,7 @@ public sealed class EnemyHop : MonoBehaviour
     private float pauseRemaining;
     private bool isHopping;
 
-    private void Awake()
+    protected void Awake()
     {
         body = GetComponent<Rigidbody2D>();
         bodyCollider = GetComponent<Collider2D>();
@@ -35,11 +36,11 @@ public sealed class EnemyHop : MonoBehaviour
         pauseRemaining = groundPause;
     }
 
-    private void Start()
+    protected void Start()
     {
         if (player == null)
         {
-            PlayerMove playerMove = FindFirstObjectByType<PlayerMove>();
+            PlayerMove playerMove = FindAnyObjectByType<PlayerMove>();
             if (playerMove != null)
             {
                 player = playerMove.GetComponent<Rigidbody2D>();
@@ -47,7 +48,7 @@ public sealed class EnemyHop : MonoBehaviour
         }
     }
 
-    private void FixedUpdate()
+    protected void FixedUpdate()
     {
         if (player == null)
         {
