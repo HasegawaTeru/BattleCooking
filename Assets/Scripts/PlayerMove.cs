@@ -10,19 +10,27 @@ public class PlayerMove : MonoBehaviour
     [SerializeField] private float moveSpeed = 5f;
     [SerializeField] private float jumpSpeed = 8f;
 
-    [SerializeField] private Transform groundCheck;
     [SerializeField] private LayerMask groundLayer;
-    [SerializeField] private float groundCheckRadius = 0.15f;
 
-    [SerializeField] private float jumpBufferTime = 0.12f;
+    [SerializeField, Min(0f)] private float jumpBufferTime = 0.16f;
+    [SerializeField, Min(0f)] private float coyoteTime = 0.1f;
+
+    private const float GroundProbeDistance = 0.03f;
+    private readonly RaycastHit2D[] groundHits = new RaycastHit2D[1];
+    private ContactFilter2D groundFilter;
 
     private Rigidbody2D body;
     private float moveInput;
     private float jumpBufferRemaining;
 
-    void Start()
+    private float coyoteRemaining;
+
+    void Awake()
     {
         body = GetComponent<Rigidbody2D>();
+        groundFilter.useTriggers = false;
+        groundFilter.SetLayerMask(groundLayer);
+        groundFilter.SetNormalAngle(45f, 135f);
     }
 
     void Update()
@@ -45,10 +53,10 @@ public class PlayerMove : MonoBehaviour
         bool jumpPressed = Input.GetKeyDown(KeyCode.Space);
 #endif
 
-        // Space‚ð‰Ÿ‚µ‚½‚çA’…’n‚Ü‚Å’ZŽžŠÔ‚¾‚¯“ü—Í‚ðŠo‚¦‚Ä‚¨‚­B
+        // Spaceã‚’æŠ¼ã—ãŸã‚‰ã€ç€åœ°ã¾ã§çŸ­æ™‚é–“ã ã‘å…¥åŠ›ã‚’è¦šãˆã¦ãŠãã€‚
         if (jumpPressed)
         {
-            jumpBufferRemaining = jumpBufferTime;
+            jumpBufferRemaining = Mathf.Max(jumpBufferTime, Time.fixedDeltaTime);
         }
     }
 
@@ -62,20 +70,24 @@ public class PlayerMove : MonoBehaviour
 
         velocity.x = moveInput * moveSpeed;
 
-        if (jumpBufferRemaining > 0f)
+        bool grounded = velocity.y <= 0.1f && HasGroundBelow();
+        if (grounded)
         {
-            bool isGrounded = groundCheck != null &&
-                Physics2D.OverlapCircle(
-                    groundCheck.position, groundCheckRadius, groundLayer) != null;
+            coyoteRemaining = coyoteTime;
+        }
 
-            if (isGrounded && velocity.y <= 0.1f)
+        if (jumpBufferRemaining > 0f && (grounded || coyoteRemaining > 0f))
+        {
+            velocity.y = jumpSpeed;
+            jumpBufferRemaining = 0f;
+            coyoteRemaining = 0f;
+        }
+        else
+        {
+            jumpBufferRemaining = Mathf.Max(0f, jumpBufferRemaining - Time.fixedDeltaTime);
+            if (!grounded)
             {
-                velocity.y = jumpSpeed;
-                jumpBufferRemaining = 0f;
-            }
-            else
-            {
-                jumpBufferRemaining -= Time.fixedDeltaTime;
+                coyoteRemaining = Mathf.Max(0f, coyoteRemaining - Time.fixedDeltaTime);
             }
         }
 
@@ -84,5 +96,11 @@ public class PlayerMove : MonoBehaviour
 #else
         body.velocity = velocity;
 #endif
+    }
+
+    private bool HasGroundBelow()
+    {
+        return body.IsTouching(groundFilter) ||
+            body.Cast(Vector2.down, groundFilter, groundHits, GroundProbeDistance) > 0;
     }
 }
