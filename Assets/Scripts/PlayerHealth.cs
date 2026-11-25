@@ -1,0 +1,61 @@
+using System.Collections.Generic;
+using UnityEngine;
+
+[DisallowMultipleComponent]
+[RequireComponent(typeof(Rigidbody2D))]
+public sealed class PlayerHealth : MonoBehaviour
+{
+    [SerializeField, Min(1)] private int maxHealth = 3;
+    [SerializeField, Min(0)] private int contactDamage = 1;
+    [SerializeField] private int currentHealth = 3;
+
+    private const double DamageInterval = 1.0;
+    private readonly List<Collider2D> contacts = new List<Collider2D>();
+    private Rigidbody2D body;
+    private double nextDamageTime;
+
+    private void Awake()
+    {
+        body = GetComponent<Rigidbody2D>();
+        currentHealth = maxHealth;
+    }
+
+    private void OnCollisionEnter2D(Collision2D collision)
+    {
+        if (isActiveAndEnabled && collision.collider.GetComponentInParent<EnemyHop>() != null)
+        {
+            TakeDamage(contactDamage);
+        }
+    }
+
+    private void FixedUpdate()
+    {
+        if (contactDamage <= 0 || currentHealth == 0 || Time.timeAsDouble < nextDamageTime)
+        {
+            return;
+        }
+
+        // Query current contacts so damage continues even if a body is asleep.
+        body.GetContacts(contacts);
+        foreach (Collider2D contact in contacts)
+        {
+            if (contact.GetComponentInParent<EnemyHop>() != null)
+            {
+                TakeDamage(contactDamage);
+                return;
+            }
+        }
+    }
+
+    public void TakeDamage(int amount)
+    {
+        double now = Time.timeAsDouble;
+        if (amount <= 0 || currentHealth == 0 || now < nextDamageTime)
+        {
+            return;
+        }
+
+        currentHealth = Mathf.Max(0, currentHealth - amount);
+        nextDamageTime = now + DamageInterval;
+    }
+}
