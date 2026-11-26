@@ -28,6 +28,7 @@ public class PlayerMove : MonoBehaviour
     void Awake()
     {
         body = GetComponent<Rigidbody2D>();
+        body.constraints |= RigidbodyConstraints2D.FreezeRotation;
         groundFilter.useTriggers = false;
         groundFilter.SetLayerMask(groundLayer);
         groundFilter.SetNormalAngle(45f, 135f);

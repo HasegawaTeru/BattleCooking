@@ -40,6 +40,7 @@ public sealed class EnemyRun : MonoBehaviour
     private void Awake()
     {
         body = GetComponent<Rigidbody2D>();
+        body.constraints |= RigidbodyConstraints2D.FreezeRotation;
         if (!IsVisualChild(visual))
         {
             SpriteRenderer sprite = GetComponentInChildren<SpriteRenderer>();

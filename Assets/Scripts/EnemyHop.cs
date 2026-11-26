@@ -24,6 +24,7 @@ public class EnemyHop : MonoBehaviour
     protected void Awake()
     {
         body = GetComponent<Rigidbody2D>();
+        body.constraints |= RigidbodyConstraints2D.FreezeRotation;
         bodyCollider = GetComponent<Collider2D>();
         // The reserved Ground layer is also used when adding this component in the Inspector.
         if (groundLayer.value == 0)
