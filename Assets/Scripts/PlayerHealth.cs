@@ -22,7 +22,7 @@ public sealed class PlayerHealth : MonoBehaviour
 
     private void OnCollisionEnter2D(Collision2D collision)
     {
-        if (isActiveAndEnabled && collision.collider.GetComponentInParent<EnemyHop>() != null)
+        if (isActiveAndEnabled && IsEnemy(collision.collider))
         {
             TakeDamage(contactDamage);
         }
@@ -39,12 +39,18 @@ public sealed class PlayerHealth : MonoBehaviour
         body.GetContacts(contacts);
         foreach (Collider2D contact in contacts)
         {
-            if (contact.GetComponentInParent<EnemyHop>() != null)
+            if (IsEnemy(contact))
             {
                 TakeDamage(contactDamage);
                 return;
             }
         }
+    }
+
+    private static bool IsEnemy(Collider2D contact)
+    {
+        return contact.GetComponentInParent<EnemyHop>() != null ||
+            contact.GetComponentInParent<EnemyRun>() != null;
     }
 
     public void TakeDamage(int amount)
