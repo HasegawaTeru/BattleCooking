@@ -16,6 +16,7 @@ public class EnemyHop : MonoBehaviour
     private readonly Collider2D[] groundHits = new Collider2D[1];
 
     private Rigidbody2D body;
+    private EnemyHealth health;
     private CharacterCollision2D characterCollision;
     private Collider2D bodyCollider;
     private ContactFilter2D groundFilter;
@@ -25,6 +26,7 @@ public class EnemyHop : MonoBehaviour
     protected void Awake()
     {
         body = GetComponent<Rigidbody2D>();
+        health = GetComponent<EnemyHealth>();
         body.constraints |= RigidbodyConstraints2D.FreezeRotation;
         characterCollision = new CharacterCollision2D(body, isPlayer: false);
         bodyCollider = GetComponent<Collider2D>();
@@ -53,7 +55,7 @@ public class EnemyHop : MonoBehaviour
 
     protected void FixedUpdate()
     {
-        if (player == null)
+        if (player == null || (health != null && health.IsKnockedBack))
         {
             return;
         }

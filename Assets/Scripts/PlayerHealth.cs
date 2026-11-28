@@ -12,11 +12,13 @@ public sealed class PlayerHealth : MonoBehaviour
     private const double DamageInterval = 1.0;
     private readonly List<Collider2D> contacts = new List<Collider2D>();
     private Rigidbody2D body;
+    private DamageBlink damageBlink;
     private double nextDamageTime;
 
     private void Awake()
     {
         body = GetComponent<Rigidbody2D>();
+        damageBlink = new DamageBlink(GetComponentsInChildren<SpriteRenderer>(true));
         currentHealth = maxHealth;
     }
 
@@ -47,6 +49,16 @@ public sealed class PlayerHealth : MonoBehaviour
         }
     }
 
+    private void Update()
+    {
+        damageBlink.Update(Time.timeAsDouble);
+    }
+
+    private void OnDisable()
+    {
+        damageBlink?.Stop();
+    }
+
     private static bool IsEnemy(Collider2D contact)
     {
         return contact.GetComponentInParent<EnemyHop>() != null ||
@@ -63,5 +75,9 @@ public sealed class PlayerHealth : MonoBehaviour
 
         currentHealth = Mathf.Max(0, currentHealth - amount);
         nextDamageTime = now + DamageInterval;
+        if (isActiveAndEnabled)
+        {
+            damageBlink?.Start(now);
+        }
     }
 }

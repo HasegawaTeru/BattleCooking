@@ -502,6 +502,7 @@ GameObject:
   - component: {fileID: 830000005}
   - component: {fileID: 830000006}
   - component: {fileID: 830000007}
+  - component: {fileID: 830000008}
   m_Layer: 0
   m_Name: Player
   m_TagString: Player
@@ -673,6 +674,21 @@ MonoBehaviour:
   maxHealth: 3
   contactDamage: 1
   currentHealth: 3
+--- !u!114 &830000008
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 830000001}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 723f1f25908e4d0cbca782d8d5e62cbb, type: 3}
+  m_Name:
+  m_EditorClassIdentifier:
+  attackSize: {x: 1, y: 1}
+  attackInterval: 0.5
+  damage: 1
 --- !u!1 &840000001
 GameObject:
   m_ObjectHideFlags: 0
@@ -686,6 +702,7 @@ GameObject:
   - component: {fileID: 840000004}
   - component: {fileID: 840000005}
   - component: {fileID: 840000006}
+  - component: {fileID: 840000007}
   m_Layer: 0
   m_Name: Enemy
   m_TagString: Untagged
@@ -843,6 +860,22 @@ MonoBehaviour:
   jumpSpeed: 8
   moveSpeed: 4
   groundPause: 0.35
+--- !u!114 &840000007
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 840000001}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: b1ae9b76f823437bacd4e775b24fa9fc, type: 3}
+  m_Name:
+  m_EditorClassIdentifier:
+  maxHealth: 3
+  currentHealth: 3
+  knockbackSpeed: 3
+  knockbackDuration: 0.12
 --- !u!1 &850000001
 GameObject:
   m_ObjectHideFlags: 0
@@ -855,6 +888,7 @@ GameObject:
   - component: {fileID: 850000004}
   - component: {fileID: 850000005}
   - component: {fileID: 850000006}
+  - component: {fileID: 850000009}
   m_Layer: 0
   m_Name: Charging Enemy
   m_TagString: Untagged
@@ -954,6 +988,22 @@ MonoBehaviour:
   visual: {fileID: 850000008}
   shakeAmplitude: 0.12
   shakesPerSecond: 12
+--- !u!114 &850000009
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 850000001}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: b1ae9b76f823437bacd4e775b24fa9fc, type: 3}
+  m_Name:
+  m_EditorClassIdentifier:
+  maxHealth: 3
+  currentHealth: 3
+  knockbackSpeed: 3
+  knockbackDuration: 0.12
 --- !u!1 &850000007
 GameObject:
   m_ObjectHideFlags: 0
