@@ -2,15 +2,12 @@ using UnityEngine;
 
 public class Building : MonoBehaviour
 {
-    // Start is called once before the first execution of Update after the MonoBehaviour is created
-    void Start()
-    {
-        
-    }
+    // Œš•¨‚Ì–¼‘O
+    [SerializeField] private string buildingName;
 
-    // Update is called once per frame
-    void Update()
+    // Œš•¨‚Ì–¼‘O‚ðŽæ“¾
+    public string GetBuildingName()
     {
-        
+        return buildingName;
     }
 }
