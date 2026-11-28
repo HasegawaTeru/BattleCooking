@@ -11,7 +11,7 @@ public sealed class PlayerAttack : MonoBehaviour
     private const double RangeDisplayDuration = 0.2;
     private readonly List<Collider2D> hits = new List<Collider2D>();
     private readonly HashSet<EnemyHealth> hitEnemies = new HashSet<EnemyHealth>();
-    private readonly ContactFilter2D attackFilter = new ContactFilter2D { useTriggers = false };
+    private readonly ContactFilter2D attackFilter = new ContactFilter2D { useTriggers = true };
     private Collider2D bodyCollider;
     private SpriteRenderer rangeDisplay;
     private Sprite rangeSprite;
