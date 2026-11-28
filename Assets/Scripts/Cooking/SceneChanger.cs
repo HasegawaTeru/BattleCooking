@@ -6,7 +6,7 @@ public class SceneChanger : MonoBehaviour
 {
     public void GoToSelect()
     {
-        SceneManager.LoadScene("SelectScene");
+        SceneManager.LoadScene("SelecScene");
     }
 
     public void GoToCooking()
