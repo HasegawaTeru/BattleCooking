@@ -20,6 +20,11 @@ public class PlayerMove : MonoBehaviour
     private ContactFilter2D groundFilter;
 
     private Rigidbody2D body;
+    private CharacterCollision2D characterCollision;
+    private PlayerAttack attack;
+    private SpriteRenderer sprite;
+    private bool initialFlipX;
+    private int facingDirection = 1;
     private float moveInput;
     private float jumpBufferRemaining;
 
@@ -29,6 +34,10 @@ public class PlayerMove : MonoBehaviour
     {
         body = GetComponent<Rigidbody2D>();
         body.constraints |= RigidbodyConstraints2D.FreezeRotation;
+        characterCollision = new CharacterCollision2D(body, isPlayer: true);
+        attack = GetComponent<PlayerAttack>();
+        sprite = GetComponentInChildren<SpriteRenderer>();
+        initialFlipX = sprite != null && sprite.flipX;
         groundFilter.useTriggers = false;
         groundFilter.SetLayerMask(groundLayer);
         groundFilter.SetNormalAngle(45f, 135f);
@@ -40,19 +49,34 @@ public class PlayerMove : MonoBehaviour
 
 #if ENABLE_INPUT_SYSTEM
         Keyboard keyboard = Keyboard.current;
-        if (keyboard == null)
+        if (keyboard != null)
         {
-            return;
+            if (keyboard.aKey.isPressed) moveInput -= 1f;
+            if (keyboard.dKey.isPressed) moveInput += 1f;
         }
 
-        if (keyboard.aKey.isPressed) moveInput -= 1f;
-        if (keyboard.dKey.isPressed) moveInput += 1f;
-        bool jumpPressed = keyboard.spaceKey.wasPressedThisFrame;
+        bool jumpPressed = keyboard?.spaceKey.wasPressedThisFrame ?? false;
+        bool attackPressed = Mouse.current?.leftButton.wasPressedThisFrame ?? false;
 #else
         if (Input.GetKey(KeyCode.A)) moveInput -= 1f;
         if (Input.GetKey(KeyCode.D)) moveInput += 1f;
         bool jumpPressed = Input.GetKeyDown(KeyCode.Space);
+        bool attackPressed = Input.GetMouseButtonDown(0);
 #endif
+
+        if (moveInput != 0f)
+        {
+            facingDirection = moveInput > 0f ? 1 : -1;
+            if (sprite != null)
+            {
+                sprite.flipX = initialFlipX ^ (facingDirection < 0);
+            }
+        }
+
+        if (attackPressed && attack != null)
+        {
+            attack.TryAttack(facingDirection);
+        }
 
         // Spaceを押したら、着地まで短時間だけ入力を覚えておく。
         if (jumpPressed)
@@ -69,7 +93,7 @@ public class PlayerMove : MonoBehaviour
         Vector2 velocity = body.velocity;
 #endif
 
-        velocity.x = moveInput * moveSpeed;
+        velocity.x = characterCollision.LimitHorizontalSpeed(moveInput * moveSpeed);
 
         bool grounded = velocity.y <= 0.1f && HasGroundBelow();
         if (grounded)
