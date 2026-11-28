@@ -16,6 +16,7 @@ public class EnemyHop : MonoBehaviour
     private readonly Collider2D[] groundHits = new Collider2D[1];
 
     private Rigidbody2D body;
+    private CharacterCollision2D characterCollision;
     private Collider2D bodyCollider;
     private ContactFilter2D groundFilter;
     private float pauseRemaining;
@@ -25,6 +26,7 @@ public class EnemyHop : MonoBehaviour
     {
         body = GetComponent<Rigidbody2D>();
         body.constraints |= RigidbodyConstraints2D.FreezeRotation;
+        characterCollision = new CharacterCollision2D(body, isPlayer: false);
         bodyCollider = GetComponent<Collider2D>();
         // The reserved Ground layer is also used when adding this component in the Inspector.
         if (groundLayer.value == 0)
@@ -77,6 +79,7 @@ public class EnemyHop : MonoBehaviour
         velocity.x = isHopping && Mathf.Abs(offset) > HorizontalDeadZone
             ? Mathf.Clamp(offset / Time.fixedDeltaTime, -moveSpeed, moveSpeed)
             : 0f;
+        velocity.x = characterCollision.LimitHorizontalSpeed(velocity.x);
         body.linearVelocity = velocity;
     }
 

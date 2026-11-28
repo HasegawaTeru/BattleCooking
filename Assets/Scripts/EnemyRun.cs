@@ -28,6 +28,7 @@ public sealed class EnemyRun : MonoBehaviour
     private const float HorizontalDeadZone = 0.05f;
 
     private Rigidbody2D body;
+    private CharacterCollision2D characterCollision;
     private Vector3 visualRestPosition;
     private SpriteRenderer rootSprite;
     private SpriteRenderer shakeSprite;
@@ -41,6 +42,7 @@ public sealed class EnemyRun : MonoBehaviour
     {
         body = GetComponent<Rigidbody2D>();
         body.constraints |= RigidbodyConstraints2D.FreezeRotation;
+        characterCollision = new CharacterCollision2D(body, isPlayer: false);
         if (!IsVisualChild(visual))
         {
             SpriteRenderer sprite = GetComponentInChildren<SpriteRenderer>();
@@ -104,7 +106,7 @@ public sealed class EnemyRun : MonoBehaviour
     private void FixedUpdate()
     {
         Vector2 velocity = body.linearVelocity;
-        velocity.x = GetHorizontalSpeed(Time.fixedTimeAsDouble);
+        velocity.x = characterCollision.LimitHorizontalSpeed(GetHorizontalSpeed(Time.fixedTimeAsDouble));
         body.linearVelocity = velocity;
     }
 

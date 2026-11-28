@@ -20,6 +20,7 @@ public class PlayerMove : MonoBehaviour
     private ContactFilter2D groundFilter;
 
     private Rigidbody2D body;
+    private CharacterCollision2D characterCollision;
     private float moveInput;
     private float jumpBufferRemaining;
 
@@ -29,6 +30,7 @@ public class PlayerMove : MonoBehaviour
     {
         body = GetComponent<Rigidbody2D>();
         body.constraints |= RigidbodyConstraints2D.FreezeRotation;
+        characterCollision = new CharacterCollision2D(body, isPlayer: true);
         groundFilter.useTriggers = false;
         groundFilter.SetLayerMask(groundLayer);
         groundFilter.SetNormalAngle(45f, 135f);
@@ -69,7 +71,7 @@ public class PlayerMove : MonoBehaviour
         Vector2 velocity = body.velocity;
 #endif
 
-        velocity.x = moveInput * moveSpeed;
+        velocity.x = characterCollision.LimitHorizontalSpeed(moveInput * moveSpeed);
 
         bool grounded = velocity.y <= 0.1f && HasGroundBelow();
         if (grounded)
