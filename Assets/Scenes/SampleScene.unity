@@ -751,8 +751,9 @@ GameObject:
   - component: {fileID: 1317427400}
   - component: {fileID: 1317427399}
   - component: {fileID: 1317427402}
+  - component: {fileID: 1317427403}
   m_Layer: 0
-  m_Name: Player_wait_2.0x_0
+  m_Name: Player
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -956,6 +957,28 @@ MonoBehaviour:
   attackSize: {x: 1, y: 1}
   attackInterval: 0.5
   damage: 1
+--- !u!95 &1317427403
+Animator:
+  serializedVersion: 7
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1317427395}
+  m_Enabled: 1
+  m_Avatar: {fileID: 0}
+  m_Controller: {fileID: 9100000, guid: 6974221b3a6035b47a19b42bdf8f0878, type: 2}
+  m_CullingMode: 0
+  m_UpdateMode: 0
+  m_ApplyRootMotion: 0
+  m_LinearVelocityBlending: 0
+  m_StabilizeFeet: 0
+  m_AnimatePhysics: 0
+  m_WarningMessage: 
+  m_HasTransformHierarchy: 1
+  m_AllowConstantClipSamplingOptimization: 1
+  m_KeepAnimatorStateOnDisable: 0
+  m_WriteDefaultValuesOnDisable: 0
 --- !u!1 &1340844546
 GameObject:
   m_ObjectHideFlags: 0

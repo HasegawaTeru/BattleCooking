@@ -15,14 +15,22 @@ public class PlayerMove : MonoBehaviour
     [SerializeField, Min(0f)] private float jumpBufferTime = 0.16f;
     [SerializeField, Min(0f)] private float coyoteTime = 0.1f;
 
+    [SerializeField, Tooltip("The four PlayerRun sprites in order: 0, 1, 2, 3.")]
+    private Sprite[] runFrames = new Sprite[4];
+
     private const float GroundProbeDistance = 0.03f;
+    private const float RunningSpeedThreshold = 0.05f;
+    private static readonly int IsRunningParameter = Animator.StringToHash("IsRunning");
     private readonly RaycastHit2D[] groundHits = new RaycastHit2D[1];
     private ContactFilter2D groundFilter;
 
     private Rigidbody2D body;
     private CharacterCollision2D characterCollision;
     private PlayerAttack attack;
+    private Animator animator;
     private SpriteRenderer sprite;
+    private Sprite jumpSprite;
+    private Sprite spriteBeforeJump;
     private bool initialFlipX;
     private int facingDirection = 1;
     private float moveInput;
@@ -36,6 +44,7 @@ public class PlayerMove : MonoBehaviour
         body.constraints |= RigidbodyConstraints2D.FreezeRotation;
         characterCollision = new CharacterCollision2D(body, isPlayer: true);
         attack = GetComponent<PlayerAttack>();
+        animator = GetComponent<Animator>();
         sprite = GetComponentInChildren<SpriteRenderer>();
         initialFlipX = sprite != null && sprite.flipX;
         groundFilter.useTriggers = false;
@@ -103,6 +112,7 @@ public class PlayerMove : MonoBehaviour
 
         if (jumpBufferRemaining > 0f && (grounded || coyoteRemaining > 0f))
         {
+            SelectJumpSprite();
             velocity.y = jumpSpeed;
             jumpBufferRemaining = 0f;
             coyoteRemaining = 0f;
@@ -110,17 +120,79 @@ public class PlayerMove : MonoBehaviour
         else
         {
             jumpBufferRemaining = Mathf.Max(0f, jumpBufferRemaining - Time.fixedDeltaTime);
-            if (!grounded)
+            if (grounded)
+            {
+                ClearJumpSprite();
+            }
+            else
             {
                 coyoteRemaining = Mathf.Max(0f, coyoteRemaining - Time.fixedDeltaTime);
             }
         }
+
+        UpdateRunningAnimation(grounded, velocity);
 
 #if UNITY_6000_0_OR_NEWER
         body.linearVelocity = velocity;
 #else
         body.velocity = velocity;
 #endif
+    }
+
+    private void LateUpdate()
+    {
+        if (sprite != null && jumpSprite != null)
+        {
+            // The Animator has evaluated its ground animations for this frame.
+            sprite.sprite = jumpSprite;
+        }
+    }
+
+    private void OnDisable()
+    {
+        ClearJumpSprite();
+    }
+
+    private void SelectJumpSprite()
+    {
+        if (sprite == null || runFrames.Length < 4)
+        {
+            return;
+        }
+
+        Sprite takeoffFrame = sprite.sprite;
+        bool useFrameThree = takeoffFrame != null &&
+            (takeoffFrame == runFrames[2] || takeoffFrame == runFrames[3]);
+        Sprite selectedPose = runFrames[useFrameThree ? 3 : 1];
+        if (selectedPose != null)
+        {
+            if (jumpSprite == null)
+            {
+                spriteBeforeJump = takeoffFrame;
+            }
+
+            jumpSprite = selectedPose;
+        }
+    }
+
+    private void ClearJumpSprite()
+    {
+        if (sprite != null && jumpSprite != null)
+        {
+            sprite.sprite = spriteBeforeJump;
+        }
+
+        jumpSprite = null;
+        spriteBeforeJump = null;
+    }
+
+    private void UpdateRunningAnimation(bool grounded, Vector2 velocity)
+    {
+        if (animator != null && animator.runtimeAnimatorController != null)
+        {
+            bool isRunning = grounded && velocity.y <= 0.1f && Mathf.Abs(velocity.x) > RunningSpeedThreshold;
+            animator.SetBool(IsRunningParameter, isRunning);
+        }
     }
 
     private bool HasGroundBelow()
