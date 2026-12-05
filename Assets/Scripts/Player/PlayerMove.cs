@@ -1,5 +1,9 @@
 using UnityEngine;
 
+#if UNITY_EDITOR
+using UnityEditor;
+#endif
+
 #if ENABLE_INPUT_SYSTEM
 using UnityEngine.InputSystem;
 #endif
@@ -21,6 +25,7 @@ public class PlayerMove : MonoBehaviour
     private const float GroundProbeDistance = 0.03f;
     private const float RunningSpeedThreshold = 0.05f;
     private static readonly int IsRunningParameter = Animator.StringToHash("IsRunning");
+    private static readonly int RunningState = Animator.StringToHash("PlayerRun");
     private readonly RaycastHit2D[] groundHits = new RaycastHit2D[1];
     private ContactFilter2D groundFilter;
 
@@ -30,7 +35,9 @@ public class PlayerMove : MonoBehaviour
     private Animator animator;
     private SpriteRenderer sprite;
     private Sprite jumpSprite;
-    private Sprite spriteBeforeJump;
+    private Sprite landingSprite;
+    private bool isRunning;
+    private Sprite idleSprite;
     private bool initialFlipX;
     private int facingDirection = 1;
     private float moveInput;
@@ -46,7 +53,11 @@ public class PlayerMove : MonoBehaviour
         attack = GetComponent<PlayerAttack>();
         animator = GetComponent<Animator>();
         sprite = GetComponentInChildren<SpriteRenderer>();
+        idleSprite = sprite != null ? sprite.sprite : null;
         initialFlipX = sprite != null && sprite.flipX;
+#if UNITY_EDITOR
+        FillRunFramesFromClip();
+#endif
         groundFilter.useTriggers = false;
         groundFilter.SetLayerMask(groundLayer);
         groundFilter.SetNormalAngle(45f, 135f);
@@ -120,17 +131,20 @@ public class PlayerMove : MonoBehaviour
         else
         {
             jumpBufferRemaining = Mathf.Max(0f, jumpBufferRemaining - Time.fixedDeltaTime);
-            if (grounded)
-            {
-                ClearJumpSprite();
-            }
-            else
+            if (!grounded)
             {
                 coyoteRemaining = Mathf.Max(0f, coyoteRemaining - Time.fixedDeltaTime);
             }
         }
 
-        UpdateRunningAnimation(grounded, velocity);
+        bool landed = grounded && velocity.y <= 0.1f;
+        bool running = landed && Mathf.Abs(velocity.x) > RunningSpeedThreshold;
+        if (landed)
+        {
+            FinishJump(running);
+        }
+
+        UpdateAnimationState(running);
 
 #if UNITY_6000_0_OR_NEWER
         body.linearVelocity = velocity;
@@ -141,59 +155,158 @@ public class PlayerMove : MonoBehaviour
 
     private void LateUpdate()
     {
-        if (sprite != null && jumpSprite != null)
+        if (sprite == null)
         {
-            // The Animator has evaluated its ground animations for this frame.
-            sprite.sprite = jumpSprite;
+            return;
         }
+
+        if (jumpSprite != null)
+        {
+            // Apply the takeoff pose after the Animator evaluates the frame.
+            sprite.sprite = jumpSprite;
+            return;
+        }
+
+        if (landingSprite == null)
+        {
+            return;
+        }
+
+        if (!isRunning || moveInput == 0f || !HasAnimator)
+        {
+            ResetSpriteOverride();
+            return;
+        }
+
+        if (animator.GetCurrentAnimatorStateInfo(0).shortNameHash == RunningState &&
+            !animator.IsInTransition(0) && sprite.sprite != null && sprite.sprite != idleSprite)
+        {
+            landingSprite = null;
+            return;
+        }
+
+        // Cover the Animator's last idle frame until the run clip starts drawing.
+        sprite.sprite = landingSprite;
     }
 
     private void OnDisable()
     {
-        ClearJumpSprite();
+        ResetSpriteOverride();
+        UpdateAnimationState(false);
     }
 
     private void SelectJumpSprite()
     {
-        if (sprite == null || runFrames.Length < 4)
+        if (sprite == null)
         {
             return;
         }
 
         Sprite takeoffFrame = sprite.sprite;
-        bool useFrameThree = takeoffFrame != null &&
-            (takeoffFrame == runFrames[2] || takeoffFrame == runFrames[3]);
-        Sprite selectedPose = runFrames[useFrameThree ? 3 : 1];
-        if (selectedPose != null)
+        landingSprite = null;
+        jumpSprite = takeoffFrame;
+        if (runFrames.Length >= 4)
         {
-            if (jumpSprite == null)
+            bool useFrameThree = takeoffFrame != null &&
+                (takeoffFrame == runFrames[2] || takeoffFrame == runFrames[3]);
+            Sprite selected = runFrames[useFrameThree ? 3 : 1];
+            if (selected != null)
             {
-                spriteBeforeJump = takeoffFrame;
+                jumpSprite = selected;
             }
-
-            jumpSprite = selectedPose;
         }
     }
 
-    private void ClearJumpSprite()
+    private void FinishJump(bool running)
     {
-        if (sprite != null && jumpSprite != null)
+        if (jumpSprite == null)
         {
-            sprite.sprite = spriteBeforeJump;
+            return;
+        }
+
+        if (!running || !HasAnimator)
+        {
+            ResetSpriteOverride();
+            return;
+        }
+
+        landingSprite = runFrames.Length > 0 && runFrames[0] != null ? runFrames[0] : jumpSprite;
+        jumpSprite = null;
+    }
+
+    private void ResetSpriteOverride()
+    {
+        if (sprite != null && (jumpSprite != null || landingSprite != null))
+        {
+            sprite.sprite = idleSprite;
         }
 
         jumpSprite = null;
-        spriteBeforeJump = null;
+        landingSprite = null;
     }
 
-    private void UpdateRunningAnimation(bool grounded, Vector2 velocity)
+    private bool HasAnimator =>
+        animator != null && animator.isActiveAndEnabled && animator.runtimeAnimatorController != null;
+
+    private void UpdateAnimationState(bool running)
     {
-        if (animator != null && animator.runtimeAnimatorController != null)
+        isRunning = running;
+        if (HasAnimator)
         {
-            bool isRunning = grounded && velocity.y <= 0.1f && Mathf.Abs(velocity.x) > RunningSpeedThreshold;
-            animator.SetBool(IsRunningParameter, isRunning);
+            animator.SetBool(IsRunningParameter, running);
         }
     }
+
+#if UNITY_EDITOR
+    private void FillRunFramesFromClip()
+    {
+        if (sprite == null || animator == null || animator.runtimeAnimatorController == null ||
+            (runFrames.Length >= 4 && runFrames[0] != null && runFrames[1] != null &&
+             runFrames[2] != null && runFrames[3] != null))
+        {
+            return;
+        }
+
+        string spritePath = AnimationUtility.CalculateTransformPath(sprite.transform, animator.transform);
+        foreach (AnimationClip clip in animator.runtimeAnimatorController.animationClips)
+        {
+            if (clip == null || clip.name != "PlayerRun")
+            {
+                continue;
+            }
+
+            foreach (EditorCurveBinding binding in AnimationUtility.GetObjectReferenceCurveBindings(clip))
+            {
+                if (binding.path != spritePath || binding.type != typeof(SpriteRenderer) ||
+                    binding.propertyName != "m_Sprite")
+                {
+                    continue;
+                }
+
+                ObjectReferenceKeyframe[] keys = AnimationUtility.GetObjectReferenceCurve(clip, binding);
+                if (keys == null || keys.Length < 4)
+                {
+                    continue;
+                }
+
+                if (runFrames.Length < 4)
+                {
+                    System.Array.Resize(ref runFrames, 4);
+                }
+
+                for (int i = 0; i < 4; i++)
+                {
+                    if (runFrames[i] == null)
+                    {
+                        runFrames[i] = keys[i].value as Sprite;
+                    }
+                }
+
+                return;
+            }
+        }
+    }
+#endif
 
     private bool HasGroundBelow()
     {
