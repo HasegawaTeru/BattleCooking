@@ -13,6 +13,7 @@ public sealed class PlayerAttack : MonoBehaviour
     private readonly HashSet<EnemyHealth> hitEnemies = new HashSet<EnemyHealth>();
     private readonly ContactFilter2D attackFilter = new ContactFilter2D { useTriggers = true };
     private Collider2D bodyCollider;
+    private PlayerProgression progression;
     private SpriteRenderer rangeDisplay;
     private Sprite rangeSprite;
     private double nextAttackTime;
@@ -21,6 +22,7 @@ public sealed class PlayerAttack : MonoBehaviour
     private void Awake()
     {
         bodyCollider = GetComponentInChildren<Collider2D>();
+        progression = GetComponent<PlayerProgression>();
     }
 
     private void Update()
@@ -73,7 +75,7 @@ public sealed class PlayerAttack : MonoBehaviour
             EnemyHealth enemy = hit.GetComponentInParent<EnemyHealth>();
             if (enemy != null && hitEnemies.Add(enemy))
             {
-                enemy.TakeDamage(damage, direction);
+                enemy.TakeDamage(damage, direction, progression);
             }
         }
     }
