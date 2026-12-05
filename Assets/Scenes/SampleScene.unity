@@ -595,6 +595,8 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::EnemyHealth
   maxHealth: 3
   currentHealth: 3
+  experienceReward: 10
+  dropItemPrefab: {fileID: 4038446331311366063, guid: c33a1788940e04e40a413c473979f273, type: 3}
   knockbackSpeed: 3
   knockbackDuration: 0.12
 --- !u!1 &753622812
@@ -752,6 +754,7 @@ GameObject:
   - component: {fileID: 1317427399}
   - component: {fileID: 1317427402}
   - component: {fileID: 1317427403}
+  - component: {fileID: 1317427404}
   m_Layer: 0
   m_Name: Player
   m_TagString: Untagged
@@ -984,6 +987,21 @@ Animator:
   m_AllowConstantClipSamplingOptimization: 1
   m_KeepAnimatorStateOnDisable: 0
   m_WriteDefaultValuesOnDisable: 0
+--- !u!114 &1317427404
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1317427395}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 001ac4fc9878418429906093e7ca3157, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::PlayerProgression
+  level: 1
+  experience: 0
+  experiencePerLevel: 20
 --- !u!1 &1340844546
 GameObject:
   m_ObjectHideFlags: 0
@@ -1227,6 +1245,8 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::EnemyHealth
   maxHealth: 3
   currentHealth: 3
+  experienceReward: 10
+  dropItemPrefab: {fileID: 4038446331311366063, guid: c33a1788940e04e40a413c473979f273, type: 3}
   knockbackSpeed: 3
   knockbackDuration: 0.12
 --- !u!50 &1435392754
@@ -1492,6 +1512,8 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::EnemyHealth
   maxHealth: 3
   currentHealth: 3
+  experienceReward: 10
+  dropItemPrefab: {fileID: 4038446331311366063, guid: c33a1788940e04e40a413c473979f273, type: 3}
   knockbackSpeed: 3
   knockbackDuration: 0.12
 --- !u!1660057539 &9223372036854775807
