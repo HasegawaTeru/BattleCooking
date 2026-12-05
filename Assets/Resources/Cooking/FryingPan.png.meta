@@ -1,0 +1,639 @@
+fileFormatVersion: 2
+guid: de5b5285fcb07e441a34fb733827008e
+TextureImporter:
+  internalIDToNameTable:
+  - first:
+      213: -1136727841457141944
+    second: FryingPan_0
+  - first:
+      213: 1223770516342156421
+    second: FryingPan_1
+  - first:
+      213: -103456852637626922
+    second: FryingPan_2
+  - first:
+      213: 5214394288863425226
+    second: FryingPan_3
+  - first:
+      213: -3288330657441525441
+    second: FryingPan_4
+  - first:
+      213: -2456236340973156799
+    second: FryingPan_5
+  - first:
+      213: 3135812356158082556
+    second: FryingPan_6
+  - first:
+      213: -4562225028558059692
+    second: FryingPan_7
+  - first:
+      213: 6098676647700683347
+    second: FryingPan_8
+  - first:
+      213: 2854680367205697041
+    second: FryingPan_9
+  - first:
+      213: 2404602964694711755
+    second: FryingPan_10
+  - first:
+      213: -125039388418524028
+    second: FryingPan_11
+  - first:
+      213: -3083587689870473024
+    second: FryingPan_12
+  - first:
+      213: -1177176175344308906
+    second: FryingPan_13
+  - first:
+      213: -157049738629825882
+    second: FryingPan_14
+  - first:
+      213: 1084105066840383675
+    second: FryingPan_15
+  - first:
+      213: 7781236317579022090
+    second: FryingPan_16
+  - first:
+      213: -2318291248337670651
+    second: FryingPan_17
+  - first:
+      213: -6282258572352681662
+    second: FryingPan_18
+  - first:
+      213: -2285923517527759591
+    second: FryingPan_19
+  externalObjects: {}
+  serializedVersion: 13
+  mipmaps:
+    mipMapMode: 0
+    enableMipMap: 0
+    sRGBTexture: 1
+    linearTexture: 0
+    fadeOut: 0
+    borderMipMap: 0
+    mipMapsPreserveCoverage: 0
+    alphaTestReferenceValue: 0.5
+    mipMapFadeDistanceStart: 1
+    mipMapFadeDistanceEnd: 3
+  bumpmap:
+    convertToNormalMap: 0
+    externalNormalMap: 0
+    heightScale: 0.25
+    normalMapFilter: 0
+    flipGreenChannel: 0
+  isReadable: 0
+  streamingMipmaps: 0
+  streamingMipmapsPriority: 0
+  vTOnly: 0
+  ignoreMipmapLimit: 0
+  grayScaleToAlpha: 0
+  generateCubemap: 6
+  cubemapConvolution: 0
+  seamlessCubemap: 0
+  textureFormat: 1
+  maxTextureSize: 2048
+  textureSettings:
+    serializedVersion: 2
+    filterMode: 1
+    aniso: 1
+    mipBias: 0
+    wrapU: 1
+    wrapV: 1
+    wrapW: 1
+  nPOTScale: 0
+  lightmap: 0
+  compressionQuality: 50
+  spriteMode: 2
+  spriteExtrude: 1
+  spriteMeshType: 1
+  alignment: 0
+  spritePivot: {x: 0.5, y: 0.5}
+  spritePixelsToUnits: 100
+  spriteBorder: {x: 0, y: 0, z: 0, w: 0}
+  spriteGenerateFallbackPhysicsShape: 1
+  alphaUsage: 1
+  alphaIsTransparency: 1
+  spriteTessellationMethod: 0
+  spriteTessellationDetail: -1
+  spriteGeometrySubdivision: -1
+  textureType: 8
+  textureShape: 1
+  singleChannelComponent: 0
+  flipbookRows: 1
+  flipbookColumns: 1
+  maxTextureSizeSet: 0
+  compressionQualitySet: 0
+  textureFormatSet: 0
+  ignorePngGamma: 0
+  applyGammaDecoding: 0
+  swizzle: 50462976
+  cookieLightType: 0
+  platformSettings:
+  - serializedVersion: 4
+    buildTarget: DefaultTexturePlatform
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: Standalone
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  spriteSheet:
+    serializedVersion: 2
+    sprites:
+    - serializedVersion: 2
+      name: FryingPan_0
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 767
+        width: 409
+        height: 288
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 84786a30d088930f0800000000000000
+      internalID: -1136727841457141944
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: FryingPan_1
+      rect:
+        serializedVersion: 2
+        x: 463
+        y: 802
+        width: 253
+        height: 217
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 58cab210dc4bbf010800000000000000
+      internalID: 1223770516342156421
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: FryingPan_2
+      rect:
+        serializedVersion: 2
+        x: 489
+        y: 1014
+        width: 11
+        height: 10
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 6dd44f86a82709ef0800000000000000
+      internalID: -103456852637626922
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: FryingPan_3
+      rect:
+        serializedVersion: 2
+        x: 793
+        y: 728
+        width: 307
+        height: 329
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: ac2b78a8aff3d5840800000000000000
+      internalID: 5214394288863425226
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: FryingPan_4
+      rect:
+        serializedVersion: 2
+        x: 1200
+        y: 818
+        width: 520
+        height: 190
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: f31db2b70b08d52d0800000000000000
+      internalID: -3288330657441525441
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: FryingPan_5
+      rect:
+        serializedVersion: 2
+        x: 1781
+        y: 941
+        width: 41
+        height: 114
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 146c3e3cf02b9edd0800000000000000
+      internalID: -2456236340973156799
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: FryingPan_6
+      rect:
+        serializedVersion: 2
+        x: 1881
+        y: 991
+        width: 8
+        height: 12
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: cfd451349b4a48b20800000000000000
+      internalID: 3135812356158082556
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: FryingPan_7
+      rect:
+        serializedVersion: 2
+        x: 303
+        y: 769
+        width: 10
+        height: 33
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 457866b1288bfa0c0800000000000000
+      internalID: -4562225028558059692
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: FryingPan_8
+      rect:
+        serializedVersion: 2
+        x: 1421
+        y: 790
+        width: 7
+        height: 6
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 35a5b22591ad2a450800000000000000
+      internalID: 6098676647700683347
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: FryingPan_9
+      rect:
+        serializedVersion: 2
+        x: 1844
+        y: 769
+        width: 17
+        height: 30
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 116c3925bacdd9720800000000000000
+      internalID: 2854680367205697041
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: FryingPan_10
+      rect:
+        serializedVersion: 2
+        x: 1881
+        y: 760
+        width: 39
+        height: 55
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: bcdba7008adde5120800000000000000
+      internalID: 2404602964694711755
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: FryingPan_11
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 0
+        width: 1920
+        height: 736
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 48cb166b655c34ef0800000000000000
+      internalID: -125039388418524028
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: FryingPan_12
+      rect:
+        serializedVersion: 2
+        x: 392
+        y: 770
+        width: 22
+        height: 15
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 0c8c0876555e435d0800000000000000
+      internalID: -3083587689870473024
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: FryingPan_13
+      rect:
+        serializedVersion: 2
+        x: 1210
+        y: 707
+        width: 44
+        height: 31
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 65dac866184d9afe0800000000000000
+      internalID: -1177176175344308906
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: FryingPan_14
+      rect:
+        serializedVersion: 2
+        x: 1505
+        y: 735
+        width: 95
+        height: 50
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 6aab6e4481c02ddf0800000000000000
+      internalID: -157049738629825882
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: FryingPan_15
+      rect:
+        serializedVersion: 2
+        x: 1860
+        y: 726
+        width: 43
+        height: 21
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: bb0e83080d38b0f00800000000000000
+      internalID: 1084105066840383675
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: FryingPan_16
+      rect:
+        serializedVersion: 2
+        x: 27
+        y: 660
+        width: 8
+        height: 10
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: a0f8aae34318cfb60800000000000000
+      internalID: 7781236317579022090
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: FryingPan_17
+      rect:
+        serializedVersion: 2
+        x: 116
+        y: 651
+        width: 13
+        height: 17
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 50eafe87466c3dfd0800000000000000
+      internalID: -2318291248337670651
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: FryingPan_18
+      rect:
+        serializedVersion: 2
+        x: 222
+        y: 651
+        width: 8
+        height: 10
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 24904cffc1fe0d8a0800000000000000
+      internalID: -6282258572352681662
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: FryingPan_19
+      rect:
+        serializedVersion: 2
+        x: 1061
+        y: 651
+        width: 24
+        height: 19
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 915eb021ca4c640e0800000000000000
+      internalID: -2285923517527759591
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    outline: []
+    customData: 
+    physicsShape: []
+    bones: []
+    spriteID: 
+    internalID: 0
+    vertices: []
+    indices: 
+    edges: []
+    weights: []
+    secondaryTextures: []
+    spriteCustomMetadata:
+      entries: []
+    nameFileIdTable:
+      FryingPan_0: -1136727841457141944
+      FryingPan_1: 1223770516342156421
+      FryingPan_10: 2404602964694711755
+      FryingPan_11: -125039388418524028
+      FryingPan_12: -3083587689870473024
+      FryingPan_13: -1177176175344308906
+      FryingPan_14: -157049738629825882
+      FryingPan_15: 1084105066840383675
+      FryingPan_16: 7781236317579022090
+      FryingPan_17: -2318291248337670651
+      FryingPan_18: -6282258572352681662
+      FryingPan_19: -2285923517527759591
+      FryingPan_2: -103456852637626922
+      FryingPan_3: 5214394288863425226
+      FryingPan_4: -3288330657441525441
+      FryingPan_5: -2456236340973156799
+      FryingPan_6: 3135812356158082556
+      FryingPan_7: -4562225028558059692
+      FryingPan_8: 6098676647700683347
+      FryingPan_9: 2854680367205697041
+  mipmapLimitGroupName: 
+  pSDRemoveMatte: 0
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 

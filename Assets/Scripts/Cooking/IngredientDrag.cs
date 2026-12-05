@@ -1,60 +1,63 @@
-
-using UnityEngine;
+Ôªøusing UnityEngine;
 using UnityEngine.EventSystems;
 
-public class IngredientDrag : MonoBehaviour,
-    IBeginDragHandler, IDragHandler, IEndDragHandler
+public class IngredientDrag : MonoBehaviour, IBeginDragHandler, IDragHandler, IEndDragHandler
 {
     private RectTransform rectTransform;
     private Canvas canvas;
-
-    private Transform originalParent;
-    private Vector2 originalPosition;
-    private int originalSiblingIndex;
+    private Transform trayParent;
+    private Vector2 trayPosition;
+    private int traySiblingIndex;
 
     public RectTransform cookingArea;
+    public bool IsPlaced { get; private set; }
 
     private void Awake()
     {
         rectTransform = GetComponent<RectTransform>();
         canvas = GetComponentInParent<Canvas>();
+        trayParent = transform.parent;
+        trayPosition = rectTransform.anchoredPosition;
+        traySiblingIndex = transform.GetSiblingIndex();
     }
 
     public void OnBeginDrag(PointerEventData eventData)
     {
-        originalParent = transform.parent;
-        originalPosition = rectTransform.anchoredPosition;
-        originalSiblingIndex = transform.GetSiblingIndex();
-
-        // Canvasíºâ∫Ç…à⁄ìÆ
+        if (canvas == null || cookingArea == null) return;
+        if (transform.parent == trayParent)
+        {
+            trayPosition = rectTransform.anchoredPosition;
+            traySiblingIndex = transform.GetSiblingIndex();
+        }
+        IsPlaced = false;
         transform.SetParent(canvas.transform, true);
     }
 
     public void OnDrag(PointerEventData eventData)
     {
-        rectTransform.position = eventData.position;
+        if (canvas != null && cookingArea != null)
+            rectTransform.position = eventData.position;
     }
 
     public void OnEndDrag(PointerEventData eventData)
     {
+        if (canvas == null || cookingArea == null) return;
         bool inside = RectTransformUtility.RectangleContainsScreenPoint(
             cookingArea,
             eventData.position,
-            canvas.renderMode == RenderMode.ScreenSpaceOverlay
-                ? null : canvas.worldCamera
-        );
+            canvas.renderMode == RenderMode.ScreenSpaceOverlay ? null : canvas.worldCamera);
 
         if (inside)
         {
-            // óøóùÉGÉäÉAÇ…écÇ∑
             transform.SetParent(cookingArea, true);
+            IsPlaced = true;
         }
         else
         {
-            // å≥ÇÃèÍèäÇ…ñﬂÇ∑
-            transform.SetParent(originalParent, false);
-            rectTransform.anchoredPosition = originalPosition;
-            transform.SetSiblingIndex(originalSiblingIndex);
+            transform.SetParent(trayParent, false);
+            rectTransform.anchoredPosition = trayPosition;
+            transform.SetSiblingIndex(traySiblingIndex);
+            IsPlaced = false;
         }
     }
 }

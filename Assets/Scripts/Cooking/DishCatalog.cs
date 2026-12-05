@@ -1,10 +1,22 @@
 using System;
+using System.Collections.Generic;
+using UnityEngine;
 
 public enum DishInputKind
 {
-    Mash,
+    Cut,
+    FryTiming,
+    MixWheel,
+    BoilKeys,
+    RollAlternating,
     Hold,
-    Timing
+}
+
+public enum DishCategory
+{
+    Attack,
+    Recovery,
+    Other,
 }
 
 [Serializable]
@@ -32,10 +44,11 @@ public sealed class DishRecipe
     public readonly string tools;
     public readonly string effect;
     public readonly string accentHex;
+    public readonly DishCategory category;
     public readonly DishStep[] steps;
 
     public DishRecipe(string name, string description, string ingredients, int rarity, string tools, string effect,
-        string accentHex, params DishStep[] steps)
+        string accentHex, DishCategory category, params DishStep[] steps)
     {
         this.name = name;
         this.description = description;
@@ -44,32 +57,98 @@ public sealed class DishRecipe
         this.tools = tools;
         this.effect = effect;
         this.accentHex = accentHex;
+        this.category = category;
         this.steps = steps;
     }
 }
 
-/// <summary>Dish choices shared by the selection menu and cooking minigame.</summary>
+/// <summary>Loads recipes exported from the team's Excel recipe workbook.</summary>
 public static class DishCatalog
 {
-    public static int SelectedIndex { get; set; }
-
-    public static readonly DishRecipe[] Recipes =
+    [Serializable]
+    private sealed class RecipeFile
     {
-        new DishRecipe("Beef Steak", "A hearty steak seared until golden and rested until tender.",
-            "Beef", 1, "Frying Pan", "High recovery, attack power up", "#D9835B",
-            new DishStep("Season the steak", DishInputKind.Mash, 3),
-            new DishStep("Sear the steak", DishInputKind.Timing),
-            new DishStep("Flip the steak", DishInputKind.Timing),
-            new DishStep("Rest the steak", DishInputKind.Hold)),
-        new DishRecipe("Carrot Rapee", "A light, refreshing grated carrot salad.",
-            "Carrot", 1, "Knife", "Low recovery, jump power up", "#E58C45",
-            new DishStep("Shred the carrots", DishInputKind.Mash, 6),
-            new DishStep("Salt and drain the carrots", DishInputKind.Hold),
-            new DishStep("Mix in the dressing", DishInputKind.Mash, 4))
-    };
+        public RecipeData[] recipes = Array.Empty<RecipeData>();
+    }
+
+    [Serializable]
+    private sealed class RecipeData
+    {
+        public string name = "";
+        public string description = "";
+        public string ingredients = "";
+        public int rarity = 1;
+        public string tools = "";
+        public string effect = "";
+        public string accentHex = "#D9835B";
+        public string category = "Other";
+        public StepData[] steps = Array.Empty<StepData>();
+    }
+
+    [Serializable]
+    private sealed class StepData
+    {
+        public string label = "";
+        public string input = "Cut";
+        public int mashCount = 1;
+    }
+
+    public static int SelectedIndex { get; set; }
+    public static readonly DishRecipe[] Recipes = LoadRecipes();
 
     public static DishRecipe Selected
     {
         get { return Recipes[Math.Max(0, Math.Min(SelectedIndex, Recipes.Length - 1))]; }
+    }
+
+    private static DishRecipe[] LoadRecipes()
+    {
+        TextAsset data = Resources.Load<TextAsset>("Cooking/recipes");
+        if (data == null)
+        {
+            Debug.LogError("Cooking/recipes.json is missing. Export the recipes from the Excel workbook.");
+            return Array.Empty<DishRecipe>();
+        }
+
+        RecipeFile file;
+        try
+        {
+            file = JsonUtility.FromJson<RecipeFile>(data.text);
+        }
+        catch (Exception exception)
+        {
+            Debug.LogError("Could not parse Cooking/recipes.json: " + exception.Message);
+            return Array.Empty<DishRecipe>();
+        }
+
+        if (file == null || file.recipes == null || file.recipes.Length == 0)
+        {
+            Debug.LogError("Cooking/recipes.json contains no recipes.");
+            return Array.Empty<DishRecipe>();
+        }
+
+        var recipes = new List<DishRecipe>();
+        foreach (RecipeData recipe in file.recipes)
+        {
+            if (recipe == null || string.IsNullOrWhiteSpace(recipe.name)) continue;
+            DishCategory category;
+            if (!Enum.TryParse(recipe.category, true, out category)) category = DishCategory.Other;
+
+            var steps = new List<DishStep>();
+            if (recipe.steps != null)
+            {
+                foreach (StepData step in recipe.steps)
+                {
+                    if (step == null) continue;
+                    DishInputKind input;
+                    if (!Enum.TryParse(step.input, true, out input)) input = DishInputKind.Cut;
+                    steps.Add(new DishStep(step.label ?? "", input, Math.Max(1, step.mashCount)));
+                }
+            }
+            if (steps.Count == 0) continue;
+            recipes.Add(new DishRecipe(recipe.name, recipe.description ?? "", recipe.ingredients ?? "", recipe.rarity,
+                recipe.tools ?? "", recipe.effect ?? "", recipe.accentHex ?? "#D9835B", category, steps.ToArray()));
+        }
+        return recipes.ToArray();
     }
 }
