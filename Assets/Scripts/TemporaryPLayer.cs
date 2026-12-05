@@ -47,6 +47,17 @@ public class TemporaryPlayer : MonoBehaviour
     private int homeMenuSelect = 0;
 
 
+    // 調理場メニューのオブジェクト
+    [SerializeField] private GameObject cookingMenu;
+
+    // 調理場メニューが開いているか
+    private bool isCookingMenuOpen = false;
+
+
+    // ステージ選択画面の管理
+    [SerializeField] private StageSelectManager stageSelectManager;
+
+
 
     // 初期化
     private void Start()
@@ -56,6 +67,9 @@ public class TemporaryPlayer : MonoBehaviour
 
         // 自宅メニューを最初は非表示にする
         homeMenu.SetActive(false);
+
+        // 調理場メニューを最初は非表示にする
+        cookingMenu.SetActive(false);
     }
 
     // キー入力
@@ -101,13 +115,24 @@ public class TemporaryPlayer : MonoBehaviour
                     // HomeMenuの表示を切り替える
                     homeMenu.SetActive(isHomeMenuOpen);
                 }
-                else if (name == "調理場")
+                else if (name == "CookingPlace")
                 {
-                    message = "調理場を調べた！";
+                    // 調理場メニューを開く
+                    isCookingMenuOpen = true;
+
+                    // メニューを表示
+                    cookingMenu.SetActive(true);
+
+                    // 仮メッセージを表示
+                    message = "調理場を開きました！";
+
+                    // メッセージを3秒表示
+                    messageTimer = 1f;
                 }
-                else if (name == "掲示板")
+                else if (name == "BulletinBoard")
                 {
-                    message = "掲示板を確認した！";
+                    // ステージ選択画面を開く
+                    stageSelectManager.OpenStageSelect();
                 }
                 else
                 {
@@ -133,14 +158,31 @@ public class TemporaryPlayer : MonoBehaviour
             message = "";
         }
 
+        // HomeMenuOpenが開いている場合
         if (isHomeMenuOpen)
         {
             // メニュー操作の処理
 
-            // Escキーでメニューを閉じる
+            // Escキーで閉じる
             if (Keyboard.current.escapeKey.wasPressedThisFrame)
             {
+                // メニューを閉じる
                 isHomeMenuOpen = false;
+                // 表示を消す
+                homeMenu.SetActive(false);
+            }
+        }
+
+        // CookingMenuが開いている場合
+        if (isCookingMenuOpen)
+        {
+            // Escキーで閉じる
+            if (Keyboard.current.escapeKey.wasPressedThisFrame)
+            {
+                // メニューを閉じる
+                isCookingMenuOpen = false;
+                // 表示を消す
+                cookingMenu.SetActive(false);
             }
         }
 
@@ -149,10 +191,23 @@ public class TemporaryPlayer : MonoBehaviour
     // 移動処理
     private void FixedUpdate()
     {
-        rb.velocity = new Vector2(
-            moveInput * moveSpeed,
-            rb.velocity.y
-        );
+        // HomeMenuかCookingMenuが開いている間
+        if (isHomeMenuOpen || isCookingMenuOpen)
+        {
+            // 横移動を止める
+            rb.velocity = new Vector2(
+                0f,
+                rb.velocity.y
+            );
+        }
+        else
+        {
+            // 通常の移動
+            rb.velocity = new Vector2(
+                moveInput * moveSpeed,
+                rb.velocity.y
+            );
+        }
     }
 
     // 近くにある建物を探す
@@ -161,21 +216,22 @@ public class TemporaryPlayer : MonoBehaviour
         // 近くの建物を一旦リセット
         nearbyBuilding = null;
 
-        // シーン内のすべての建物を取得
-        Building[] buildings = FindObjectsOfType<Building>();
+        // プレイヤーの周囲にあるColliderを取得
+        Collider2D[] colliders = Physics2D.OverlapCircleAll(
+            transform.position,
+            interactDistance
+        );
 
-        // 建物を一つずつ確認
-        foreach (Building building in buildings)
+        // 見つかったColliderを一つずつ確認
+        foreach (Collider2D col in colliders)
         {
-            // プレイヤーと建物の距離を調べる
-            float distance = Vector2.Distance(
-                transform.position,
-                building.transform.position
-            );
+            // Colliderに付いているBuildingを取得
+            Building building = col.GetComponent<Building>();
 
-            // 調べられる距離なら、その建物を保存
-            if (distance <= interactDistance)
+            // Buildingが見つかった場合
+            if (building != null)
             {
+                // 調べられる建物として保存
                 nearbyBuilding = building;
                 break;
             }
@@ -194,6 +250,16 @@ public class TemporaryPlayer : MonoBehaviour
             );
         }
 
+        // メニューが開いている場合
+        if (isHomeMenuOpen || isCookingMenuOpen)
+        {
+            // 閉じる案内を表示
+            GUI.Label(
+                new Rect(20, 100, 300, 40),
+                "Escキーで閉じる"
+            );
+        }
+
         // メッセージがある場合
         if (message != "")
         {
@@ -205,7 +271,7 @@ public class TemporaryPlayer : MonoBehaviour
     }
 
     // HPを回復する
-    private void RecoverHP(int amount)
+    public void RecoverHP(int amount)
     {
         // HPを回復
         currentHP += amount;
