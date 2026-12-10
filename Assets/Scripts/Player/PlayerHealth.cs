@@ -35,6 +35,25 @@ public sealed class PlayerHealth : MonoBehaviour
         }
     }
 
+    private void OnTriggerEnter2D(Collider2D other)
+    {
+        TakeFlyingContactDamage(other);
+    }
+
+    private void OnTriggerStay2D(Collider2D other)
+    {
+        TakeFlyingContactDamage(other);
+    }
+
+    private void TakeFlyingContactDamage(Collider2D other)
+    {
+        if (isActiveAndEnabled &&
+            (other.GetComponentInParent<EnemyFly>() != null || other.GetComponentInParent<EnemyFish>() != null))
+        {
+            TakeDamage(contactDamage);
+        }
+    }
+
     private void FixedUpdate()
     {
         if (contactDamage <= 0 || currentHealth == 0 || Time.timeAsDouble < nextDamageTime)
