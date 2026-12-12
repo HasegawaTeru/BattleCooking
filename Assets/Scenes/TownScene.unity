@@ -4590,7 +4590,7 @@ MonoBehaviour:
       m_Calls:
       - m_Target: {fileID: 38508623}
         m_TargetAssemblyTypeName: StageSelectManager, Assembly-CSharp
-        m_MethodName: SelectCooking
+        m_MethodName: GameStart
         m_Mode: 1
         m_Arguments:
           m_ObjectArgument: {fileID: 0}
