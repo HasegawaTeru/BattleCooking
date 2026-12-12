@@ -14,6 +14,14 @@ public class StageSelectManager : MonoBehaviour
     // 現在の画面番号
     private int currentPanel = 0;
 
+    // マップ選択画面
+    [SerializeField] private GameObject mapSelectPanel;
+
+    // 選んだステージとマップの番号
+    private int selectedStage = 0;
+    private int selectedMap = 0;
+
+
     // 初期化
     private void Start()
     {
@@ -23,6 +31,9 @@ public class StageSelectManager : MonoBehaviour
         // 他の画面は非表示
         cookingSelectPanel.SetActive(false);
         cookingDetailPanel.SetActive(false);
+
+        // マップ選択
+        mapSelectPanel.SetActive(false);
     }
 
     // ステージ選択画面を開く
@@ -35,13 +46,14 @@ public class StageSelectManager : MonoBehaviour
     // ステージ1を選択
     public void SelectStage1()
     {
+        Debug.Log("Stage1Buttonが押された");
+
         // ステージ選択画面を閉じる
         stageSelectPanel.SetActive(false);
 
-        // 料理選択画面を開く
-        cookingSelectPanel.SetActive(true);
+        // マップ選択画面を開く
+        mapSelectPanel.SetActive(true);
 
-        // 現在の画面を更新
         currentPanel = 1;
     }
 
@@ -49,6 +61,21 @@ public class StageSelectManager : MonoBehaviour
     {
         cookingSelectPanel.SetActive(false);
         cookingDetailPanel.SetActive(true);
+        currentPanel = 2;
+    }
+
+    // マップを選択（ボタンから番号を受け取る）
+    public void SelectMap(int mapNumber)
+    {
+        selectedMap = mapNumber;
+        Debug.Log("ステージ" + selectedStage + " マップ" + selectedMap + " を選択");
+
+        // マップ選択画面を閉じる
+        mapSelectPanel.SetActive(false);
+
+        // 料理選択画面を開く
+        cookingSelectPanel.SetActive(true);
+
         currentPanel = 2;
     }
 
