@@ -1,4 +1,5 @@
 using UnityEngine;
+using UnityEngine.SceneManagement;
 
 public class StageSelectManager : MonoBehaviour
 {
@@ -54,14 +55,9 @@ public class StageSelectManager : MonoBehaviour
         // マップ選択画面を開く
         mapSelectPanel.SetActive(true);
 
-        currentPanel = 1;
-    }
+        selectedStage = 1;
 
-    public void SelectCooking()
-    {
-        cookingSelectPanel.SetActive(false);
-        cookingDetailPanel.SetActive(true);
-        currentPanel = 2;
+        currentPanel = 1;
     }
 
     // マップを選択（ボタンから番号を受け取る）
@@ -77,6 +73,24 @@ public class StageSelectManager : MonoBehaviour
         cookingSelectPanel.SetActive(true);
 
         currentPanel = 2;
+    }
+
+    public void SelectCooking()
+    {
+        cookingSelectPanel.SetActive(false);
+        cookingDetailPanel.SetActive(true);
+        currentPanel = 3;
+    }
+
+    // ゲームスタート
+    public void GameStart()
+    {
+        Debug.Log("ゲームスタート ステージ" + selectedStage + " マップ" + selectedMap);
+
+        // 選択中のボタンを解除してからシーンを切り替える
+        UnityEngine.EventSystems.EventSystem.current.SetSelectedGameObject(null);
+
+        SceneManager.LoadScene("StageScene");
     }
 
     // 画面を戻す
