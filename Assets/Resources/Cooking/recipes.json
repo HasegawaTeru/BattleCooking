@@ -1,97 +1,97 @@
 {
-  "recipes": [
-    {
-      "name": "Beef Steak",
-      "description": "牛肉をフライパンで焼き、休ませて柔らかく仕上げる。",
-      "ingredients": "牛肉（Beef）",
-      "rarity": 1,
-      "tools": "フライパン（Frying Pan）",
-      "effect": "回復量大、攻撃力上昇",
-      "accentHex": "#D9835B",
-      "category": "Attack",
-      "steps": [
+    "recipes": [
         {
-          "label": "Prepare the steak",
-          "input": "Cut",
-          "mashCount": 5
+            "name": "Beef Steak",
+            "description": "牛肉をフライパンで焼き、休ませて柔らかく仕上げる。",
+            "ingredients": "牛肉（Beef）",
+            "rarity": 1,
+            "tools": "フライパン（Frying Pan）",
+            "effect": "回復量大、攻撃力上昇",
+            "accentHex": "#D9835B",
+            "category": "Attack",
+            "steps": [
+                {
+                    "label": "Prepare the steak",
+                    "input": "Cut",
+                    "mashCount": 5
+                },
+                {
+                    "label": "Sear the steak",
+                    "input": "FryTiming",
+                    "mashCount": 1
+                },
+                {
+                    "label": "Flip the steak",
+                    "input": "FryTiming",
+                    "mashCount": 1
+                },
+                {
+                    "label": "Rest the steak",
+                    "input": "Hold",
+                    "mashCount": 1
+                }
+            ]
         },
         {
-          "label": "Sear the steak",
-          "input": "FryTiming",
-          "mashCount": 1
+            "name": "Carrot Rapee",
+            "description": "にんじんを細切りにして作る、さっぱりしたサラダ。",
+            "ingredients": "にんじん（Carrot）",
+            "rarity": 1,
+            "tools": "包丁（Knife）",
+            "effect": "回復量小、ジャンプ力上昇",
+            "accentHex": "#E58C45",
+            "category": "Recovery",
+            "steps": [
+                {
+                    "label": "Shred the carrots",
+                    "input": "Cut",
+                    "mashCount": 6
+                },
+                {
+                    "label": "Salt and drain the carrots",
+                    "input": "Hold",
+                    "mashCount": 1
+                },
+                {
+                    "label": "Mix in the dressing",
+                    "input": "MixWheel",
+                    "mashCount": 6
+                }
+            ]
         },
         {
-          "label": "Flip the steak",
-          "input": "FryTiming",
-          "mashCount": 1
+            "name": "ゆでる",
+            "description": "指定されたキーを順番に押して食材をゆでる。",
+            "ingredients": "卵（Egg）",
+            "rarity": 1,
+            "tools": "鍋（Pot）",
+            "effect": "ゆで上がり",
+            "accentHex": "#6CA6A1",
+            "category": "Other",
+            "steps": [
+                {
+                    "label": "Boil",
+                    "input": "BoilKeys",
+                    "mashCount": 1
+                }
+            ]
         },
         {
-          "label": "Rest the steak",
-          "input": "Hold",
-          "mashCount": 1
+            "name": "伸ばす",
+            "description": "左右クリックを交互に押して生地を伸ばす。",
+            "ingredients": "生地（Dough）",
+            "rarity": 1,
+            "tools": "めん棒（Rolling pin）",
+            "effect": "均一に伸ばした生地",
+            "accentHex": "#D7A56D",
+            "category": "Other",
+            "steps": [
+                {
+                    "label": "Roll the dough",
+                    "input": "RollAlternating",
+                    "mashCount": 8
+                }
+            ]
         }
-      ]
-    },
-    {
-      "name": "Carrot Rapee",
-      "description": "にんじんを細切りにして作る、さっぱりしたサラダ。",
-      "ingredients": "にんじん（Carrot）",
-      "rarity": 1,
-      "tools": "包丁（Knife）",
-      "effect": "回復量小、ジャンプ力上昇",
-      "accentHex": "#E58C45",
-      "category": "Recovery",
-      "steps": [
-        {
-          "label": "Shred the carrots",
-          "input": "Cut",
-          "mashCount": 6
-        },
-        {
-          "label": "Salt and drain the carrots",
-          "input": "Hold",
-          "mashCount": 1
-        },
-        {
-          "label": "Mix in the dressing",
-          "input": "MixWheel",
-          "mashCount": 6
-        }
-      ]
-    },
-    {
-      "name": "ゆでる",
-      "description": "指定されたキーを順番に押して食材をゆでる。",
-      "ingredients": "卵（Egg）",
-      "rarity": 1,
-      "tools": "鍋（Pot）",
-      "effect": "ゆで上がり",
-      "accentHex": "#6CA6A1",
-      "category": "Other",
-      "steps": [
-        {
-          "label": "Boil",
-          "input": "BoilKeys",
-          "mashCount": 1
-        }
-      ]
-    },
-    {
-      "name": "伸ばす",
-      "description": "左右クリックを交互に押して生地を伸ばす。",
-      "ingredients": "生地（Dough）",
-      "rarity": 1,
-      "tools": "めん棒（Rolling pin）",
-      "effect": "均一に伸ばした生地",
-      "accentHex": "#D7A56D",
-      "category": "Other",
-      "steps": [
-        {
-          "label": "Roll the dough",
-          "input": "RollAlternating",
-          "mashCount": 8
-        }
-      ]
-    }
-  ]
+    ]
 }

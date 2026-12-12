@@ -94,7 +94,22 @@ public static class DishCatalog
     }
 
     public static int SelectedIndex { get; set; }
-    public static readonly DishRecipe[] Recipes = LoadRecipes();
+
+    private static DishRecipe[] recipesCache;
+
+    // recipes.json を作り直したあとに古い料理が残らないよう、
+    // 再生のたびにキャッシュを捨てて読み直す。
+    public static DishRecipe[] Recipes
+    {
+        get { return recipesCache ?? (recipesCache = LoadRecipes()); }
+    }
+
+    [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+    private static void ResetCache()
+    {
+        recipesCache = null;
+        SelectedIndex = 0;
+    }
 
     public static DishRecipe Selected
     {
