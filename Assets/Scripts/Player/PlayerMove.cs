@@ -22,6 +22,8 @@ public class PlayerMove : MonoBehaviour
     [SerializeField, Tooltip("The four PlayerRun sprites in order: 0, 1, 2, 3.")]
     private Sprite[] runFrames = new Sprite[4];
 
+    [SerializeField] private bool showQInputDebug = true;
+
     private const float GroundProbeDistance = 0.03f;
     private const float RunningSpeedThreshold = 0.05f;
     private static readonly int IsRunningParameter = Animator.StringToHash("IsRunning");
@@ -32,6 +34,7 @@ public class PlayerMove : MonoBehaviour
     private Rigidbody2D body;
     private CharacterCollision2D characterCollision;
     private PlayerAttack attack;
+    private PlayerOil oil;
     private Animator animator;
     private SpriteRenderer sprite;
     private Sprite jumpSprite;
@@ -42,6 +45,7 @@ public class PlayerMove : MonoBehaviour
     private int facingDirection = 1;
     private float moveInput;
     private float jumpBufferRemaining;
+    private int qPressCount;
 
     private float coyoteRemaining;
 
@@ -51,6 +55,7 @@ public class PlayerMove : MonoBehaviour
         body.constraints |= RigidbodyConstraints2D.FreezeRotation;
         characterCollision = new CharacterCollision2D(body, isPlayer: true);
         attack = GetComponent<PlayerAttack>();
+        oil = GetComponent<PlayerOil>();
         animator = GetComponent<Animator>();
         sprite = GetComponentInChildren<SpriteRenderer>();
         idleSprite = sprite != null ? sprite.sprite : null;
@@ -76,11 +81,13 @@ public class PlayerMove : MonoBehaviour
         }
 
         bool jumpPressed = keyboard?.spaceKey.wasPressedThisFrame ?? false;
+        bool oilPressed = keyboard?.qKey.wasPressedThisFrame ?? false;
         bool attackPressed = Mouse.current?.leftButton.wasPressedThisFrame ?? false;
 #else
         if (Input.GetKey(KeyCode.A)) moveInput -= 1f;
         if (Input.GetKey(KeyCode.D)) moveInput += 1f;
         bool jumpPressed = Input.GetKeyDown(KeyCode.Space);
+        bool oilPressed = Input.GetKeyDown(KeyCode.Q);
         bool attackPressed = Input.GetMouseButtonDown(0);
 #endif
 
@@ -98,10 +105,27 @@ public class PlayerMove : MonoBehaviour
             attack.TryAttack(facingDirection);
         }
 
+        if (oilPressed)
+        {
+            qPressCount++;
+            if (oil != null)
+            {
+                oil.TrySpread(facingDirection, groundLayer);
+            }
+        }
+
         // Spaceを押したら、着地まで短時間だけ入力を覚えておく。
         if (jumpPressed)
         {
             jumpBufferRemaining = Mathf.Max(jumpBufferTime, Time.fixedDeltaTime);
+        }
+    }
+
+    private void OnGUI()
+    {
+        if (showQInputDebug)
+        {
+            GUI.Box(new Rect(12f, 12f, 176f, 28f), $"Q key presses: {qPressCount}");
         }
     }
 
