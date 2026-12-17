@@ -10,19 +10,23 @@ public sealed class PlayerOil : MonoBehaviour
     [SerializeField, Tooltip("Use the sprite and color from a Unity shape such as Circle or Square.")]
     private SpriteRenderer oilShape;
     [SerializeField] private Sprite oilSprite;
-    [SerializeField, Min(0.1f)] private float oilSpriteHeight = 0.34f;
+    [SerializeField, Min(0.1f)] private float oilSpriteHeight = 0.48f;
 
     private const float PlacementGap = 0.15f;
     private const float GroundSearchHeight = 0.45f;
     private const float GroundSearchDepth = 0.55f;
     private const float SlickHeight = 0.18f;
     private const float FootTolerance = 0.08f;
+    private static readonly Color OutlineColor = new Color32(84, 47, 19, 255);
+    private static readonly Vector3 OutlineScale = new Vector3(1.08f, 1.28f, 1f);
 
     private readonly RaycastHit2D[] groundHits = new RaycastHit2D[1];
     private readonly List<Collider2D> contacts = new List<Collider2D>();
     private readonly ContactFilter2D contactFilter = new ContactFilter2D { useTriggers = false };
     private Collider2D playerCollider;
     private SpriteRenderer slick;
+    private SpriteRenderer outline;
+    private Material slickMaterial;
     private Sprite fallbackSprite;
     private Vector2 slickSurface;
     private double expiresAt;
@@ -41,32 +45,32 @@ public sealed class PlayerOil : MonoBehaviour
 
         Bounds bounds = playerCollider.bounds;
         float x = bounds.center.x + direction * (bounds.extents.x + PlacementGap + oilWidth * 0.5f);
-        Vector2 start = new Vector2(x, bounds.min.y + GroundSearchHeight);
+        float startY = bounds.min.y + GroundSearchHeight;
         ContactFilter2D groundFilter = new ContactFilter2D { useTriggers = false };
         groundFilter.SetLayerMask(groundLayer.value != 0 ? groundLayer.value : LayerMask.GetMask("Ground"));
         groundFilter.SetNormalAngle(55f, 125f);
-        if (Physics2D.Raycast(start, Vector2.down, groundFilter, groundHits,
-            GroundSearchHeight + GroundSearchDepth) == 0)
+        float searchDistance = GroundSearchHeight + GroundSearchDepth;
+        if (Physics2D.Raycast(new Vector2(x, startY), Vector2.down, groundFilter, groundHits, searchDistance) == 0 &&
+            Physics2D.Raycast(new Vector2(bounds.center.x, startY), Vector2.down, groundFilter, groundHits, searchDistance) == 0)
         {
             return;
         }
 
-        slickSurface = groundHits[0].point;
-        ShowSlick();
+        RaycastHit2D ground = groundHits[0];
+        slickSurface = ground.point;
+        ShowSlick(ground.collider);
         expiresAt = Time.timeAsDouble + oilDuration;
     }
 
-    private void ShowSlick()
+    private void ShowSlick(Collider2D ground)
     {
         if (slick == null)
         {
-            slick = new GameObject("Oil Slick").AddComponent<SpriteRenderer>();
-            slick.sortingOrder = 1;
+            CreateSlickObject();
         }
 
         Sprite sprite = oilSprite;
         Color color = Color.white;
-            
         if (oilShape != null && oilShape.sprite != null)
         {
             sprite = oilShape.sprite;
@@ -78,28 +82,56 @@ public sealed class PlayerOil : MonoBehaviour
             fallbackSprite = CreateFallbackSprite();
         }
 
-        slick.sprite = oilSprite != null ? oilSprite : fallbackSprite;
         slick.sprite = sprite != null ? sprite : fallbackSprite;
+        color.a = Mathf.Max(color.a, 0.8f);
         slick.color = color;
+        outline.sprite = slick.sprite;
+
+        Renderer groundRenderer = ground.GetComponentInParent<Renderer>();
+        int sortingLayer = groundRenderer != null ? groundRenderer.sortingLayerID : 0;
+        int groundOrder = groundRenderer != null ? groundRenderer.sortingOrder : 0;
+        outline.sortingLayerID = sortingLayer;
+        outline.sortingOrder = groundOrder + 1;
+        slick.sortingLayerID = sortingLayer;
+        slick.sortingOrder = groundOrder + 2;
+
         Bounds spriteBounds = slick.sprite.bounds;
         Vector3 scale = new Vector3(oilWidth / spriteBounds.size.x, oilSpriteHeight / spriteBounds.size.y, 1f);
         Vector3 anchor = new Vector3(spriteBounds.center.x, spriteBounds.min.y, 0f);
         Vector3 surface = new Vector3(slickSurface.x, slickSurface.y, transform.position.z);
         slick.transform.localScale = scale;
         slick.transform.position = surface - Vector3.Scale(anchor, scale);
-        slick.enabled = true;
+        outline.transform.localPosition = anchor - Vector3.Scale(anchor, OutlineScale);
+        slick.gameObject.SetActive(true);
+    }
+
+    private void CreateSlickObject()
+    {
+        slick = new GameObject("Oil Slick").AddComponent<SpriteRenderer>();
+        outline = new GameObject("Outline").AddComponent<SpriteRenderer>();
+        outline.transform.SetParent(slick.transform, false);
+        outline.transform.localScale = OutlineScale;
+        outline.color = OutlineColor;
+
+        Shader shader = Shader.Find("Universal Render Pipeline/2D/Sprite-Unlit-Default");
+        if (shader != null)
+        {
+            slickMaterial = new Material(shader);
+            slick.sharedMaterial = slickMaterial;
+            outline.sharedMaterial = slickMaterial;
+        }
     }
 
     private void FixedUpdate()
     {
-        if (slick == null || !slick.enabled)
+        if (slick == null || !slick.gameObject.activeInHierarchy)
         {
             return;
         }
 
         if (Time.fixedTimeAsDouble >= expiresAt)
         {
-            slick.enabled = false;
+            slick.gameObject.SetActive(false);
             return;
         }
 
@@ -111,7 +143,7 @@ public sealed class PlayerOil : MonoBehaviour
             if (animal != null && Mathf.Abs(contact.bounds.min.y - slickSurface.y) <= FootTolerance &&
                 animal.TrySlipOnOil(slipDuration))
             {
-                slick.enabled = false;
+                slick.gameObject.SetActive(false);
                 return;
             }
         }
@@ -121,7 +153,7 @@ public sealed class PlayerOil : MonoBehaviour
     {
         if (slick != null)
         {
-            slick.enabled = false;
+            slick.gameObject.SetActive(false);
         }
     }
 
@@ -136,6 +168,11 @@ public sealed class PlayerOil : MonoBehaviour
         {
             Destroy(fallbackSprite.texture);
             Destroy(fallbackSprite);
+        }
+
+        if (slickMaterial != null)
+        {
+            Destroy(slickMaterial);
         }
     }
 
