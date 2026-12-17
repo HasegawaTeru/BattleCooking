@@ -38,6 +38,28 @@ public sealed class EnemyHealth : MonoBehaviour
         damageBlink?.Stop();
     }
 
+    public bool Defeat(PlayerProgression attacker, Vector3? dropPosition = null)
+    {
+        if (currentHealth == 0)
+        {
+            return false;
+        }
+
+        currentHealth = 0;
+        if (attacker != null)
+        {
+            attacker.GainExperience(experienceReward);
+        }
+
+        if (dropItemPrefab != null)
+        {
+            Instantiate(dropItemPrefab, dropPosition ?? transform.position, Quaternion.identity);
+        }
+
+        Destroy(gameObject);
+        return true;
+    }
+
     public void TakeDamage(int amount, int direction, PlayerProgression attacker = null)
     {
         if (amount <= 0 || currentHealth == 0)
@@ -45,23 +67,13 @@ public sealed class EnemyHealth : MonoBehaviour
             return;
         }
 
-        currentHealth = Mathf.Max(0, currentHealth - amount);
-        if (currentHealth == 0)
+        if (amount >= currentHealth)
         {
-            if (attacker != null)
-            {
-                attacker.GainExperience(experienceReward);
-            }
-
-            if (dropItemPrefab != null)
-            {
-                Instantiate(dropItemPrefab, transform.position, Quaternion.identity);
-            }
-
-            Destroy(gameObject);
+            Defeat(attacker);
             return;
         }
 
+        currentHealth -= amount;
         double now = Time.timeAsDouble;
         if (isActiveAndEnabled)
         {

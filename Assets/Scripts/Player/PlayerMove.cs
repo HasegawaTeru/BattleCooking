@@ -82,12 +82,14 @@ public class PlayerMove : MonoBehaviour
 
         bool jumpPressed = keyboard?.spaceKey.wasPressedThisFrame ?? false;
         bool oilPressed = keyboard?.qKey.wasPressedThisFrame ?? false;
+        bool strainerPressed = keyboard?.fKey.wasPressedThisFrame ?? false;
         bool attackPressed = Mouse.current?.leftButton.wasPressedThisFrame ?? false;
 #else
         if (Input.GetKey(KeyCode.A)) moveInput -= 1f;
         if (Input.GetKey(KeyCode.D)) moveInput += 1f;
         bool jumpPressed = Input.GetKeyDown(KeyCode.Space);
         bool oilPressed = Input.GetKeyDown(KeyCode.Q);
+        bool strainerPressed = Input.GetKeyDown(KeyCode.F);
         bool attackPressed = Input.GetMouseButtonDown(0);
 #endif
 
@@ -112,6 +114,11 @@ public class PlayerMove : MonoBehaviour
             {
                 oil.TrySpread(facingDirection, groundLayer);
             }
+        }
+
+        if (strainerPressed)
+        {
+            StrainerTrap.TryPlaceNearest(transform.position, GetComponent<PlayerProgression>());
         }
 
         // Spaceを押したら、着地まで短時間だけ入力を覚えておく。
