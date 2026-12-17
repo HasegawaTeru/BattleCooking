@@ -3,6 +3,7 @@ using UnityEngine;
 
 [DisallowMultipleComponent]
 [RequireComponent(typeof(Rigidbody2D))]
+[DefaultExecutionOrder(100)] // Check contact after the oil and the enemy have updated the slip state.
 public sealed class PlayerHealth : MonoBehaviour
 {
     [SerializeField, Min(1)] private int maxHealth = 3;
@@ -29,7 +30,7 @@ public sealed class PlayerHealth : MonoBehaviour
 
     private void OnCollisionEnter2D(Collision2D collision)
     {
-        if (isActiveAndEnabled && IsEnemy(collision.collider))
+        if (isActiveAndEnabled && DealsContactDamage(collision.collider, trigger: false))
         {
             TakeDamage(contactDamage);
         }
@@ -47,8 +48,7 @@ public sealed class PlayerHealth : MonoBehaviour
 
     private void TakeFlyingContactDamage(Collider2D other)
     {
-        if (isActiveAndEnabled &&
-            (other.GetComponentInParent<EnemyFly>() != null || other.GetComponentInParent<EnemyFish>() != null))
+        if (isActiveAndEnabled && DealsContactDamage(other, trigger: true))
         {
             TakeDamage(contactDamage);
         }
@@ -65,7 +65,7 @@ public sealed class PlayerHealth : MonoBehaviour
         body.GetContacts(contacts);
         foreach (Collider2D contact in contacts)
         {
-            if (IsEnemy(contact))
+            if (DealsContactDamage(contact, trigger: false))
             {
                 TakeDamage(contactDamage);
                 return;
@@ -134,10 +134,20 @@ public sealed class PlayerHealth : MonoBehaviour
         }
     }
 
-    private static bool IsEnemy(Collider2D contact)
+    private static bool DealsContactDamage(Collider2D contact, bool trigger)
     {
-        return contact.GetComponentInParent<EnemyHop>() != null ||
-            contact.GetComponentInParent<EnemyRun>() != null;
+        EnemyRun animal = contact.GetComponentInParent<EnemyRun>();
+        if (animal != null && animal.IsSlipped)
+        {
+            return false;
+        }
+
+        if (trigger)
+        {
+            return contact.GetComponentInParent<EnemyFly>() != null || contact.GetComponentInParent<EnemyFish>() != null;
+        }
+
+        return animal != null || contact.GetComponentInParent<EnemyHop>() != null;
     }
 
     public void TakeDamage(int amount)
