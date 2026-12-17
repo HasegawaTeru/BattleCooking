@@ -64,9 +64,9 @@ public sealed class PlayerOil : MonoBehaviour
             slick.sortingOrder = 1;
         }
 
-        if (oilSprite == null && fallbackSprite == null)
-            Sprite sprite = oilSprite;
+        Sprite sprite = oilSprite;
         Color color = Color.white;
+            
         if (oilShape != null && oilShape.sprite != null)
         {
             sprite = oilShape.sprite;
