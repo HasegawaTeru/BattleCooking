@@ -7,12 +7,14 @@ public sealed class PlayerAttack : MonoBehaviour
     [SerializeField] private Vector2 attackSize = Vector2.one;
     [SerializeField, Min(0f)] private float attackInterval = 0.5f;
     [SerializeField, Min(1)] private int damage = 1;
+    [SerializeField, Min(0f)] private float finisherReach = 0.8f;
 
     private const double RangeDisplayDuration = 0.2;
     private readonly List<Collider2D> hits = new List<Collider2D>();
     private readonly HashSet<EnemyHealth> hitEnemies = new HashSet<EnemyHealth>();
     private readonly ContactFilter2D attackFilter = new ContactFilter2D { useTriggers = true };
     private Collider2D bodyCollider;
+    private PlayerProgression progression;
     private SpriteRenderer rangeDisplay;
     private Sprite rangeSprite;
     private double nextAttackTime;
@@ -21,6 +23,7 @@ public sealed class PlayerAttack : MonoBehaviour
     private void Awake()
     {
         bodyCollider = GetComponentInChildren<Collider2D>();
+        progression = GetComponent<PlayerProgression>();
     }
 
     private void Update()
@@ -56,16 +59,23 @@ public sealed class PlayerAttack : MonoBehaviour
     public void TryAttack(int direction)
     {
         double now = Time.timeAsDouble;
-        if (!isActiveAndEnabled || bodyCollider == null || now < nextAttackTime)
+        if (!isActiveAndEnabled || bodyCollider == null || !bodyCollider.isActiveAndEnabled || now < nextAttackTime)
         {
             return;
         }
 
         nextAttackTime = now + attackInterval;
         Bounds bounds = bodyCollider.bounds;
+        Vector2 finisherSize = (Vector2)bounds.size + Vector2.one * (2f * finisherReach);
+        if (TryFinishSlippedAnimal(bounds.center, finisherSize))
+        {
+            ShowAttackRange(bounds.center, finisherSize, now);
+            return;
+        }
+
         Vector3 center = bounds.center;
         center.x += direction * (bounds.extents.x + attackSize.x * 0.5f);
-        ShowAttackRange(center, now);
+        ShowAttackRange(center, attackSize, now);
         Physics2D.OverlapBox(center, attackSize, 0f, attackFilter, hits);
         hitEnemies.Clear();
         foreach (Collider2D hit in hits)
@@ -73,12 +83,45 @@ public sealed class PlayerAttack : MonoBehaviour
             EnemyHealth enemy = hit.GetComponentInParent<EnemyHealth>();
             if (enemy != null && hitEnemies.Add(enemy))
             {
-                enemy.TakeDamage(damage, direction);
+                EnemyRun animal = hit.GetComponentInParent<EnemyRun>();
+                if (animal != null && animal.IsSlipped)
+                {
+                    enemy.Defeat(progression);
+                }
+                else
+                {
+                    enemy.TakeDamage(damage, direction, progression);
+                }
             }
         }
     }
 
-    private void ShowAttackRange(Vector3 center, double now)
+    private bool TryFinishSlippedAnimal(Vector2 center, Vector2 size)
+    {
+        Physics2D.OverlapBox(center, size, 0f, attackFilter, hits);
+        EnemyHealth nearest = null;
+        float nearestDistance = float.PositiveInfinity;
+        foreach (Collider2D hit in hits)
+        {
+            EnemyRun animal = hit.GetComponentInParent<EnemyRun>();
+            EnemyHealth enemy = hit.GetComponentInParent<EnemyHealth>();
+            if (animal == null || !animal.IsSlipped || enemy == null)
+            {
+                continue;
+            }
+
+            ColliderDistance2D distance = bodyCollider.Distance(hit);
+            if (distance.isValid && distance.distance <= finisherReach && distance.distance < nearestDistance)
+            {
+                nearest = enemy;
+                nearestDistance = distance.distance;
+            }
+        }
+
+        return nearest != null && nearest.Defeat(progression);
+    }
+
+    private void ShowAttackRange(Vector3 center, Vector2 size, double now)
     {
         if (rangeDisplay == null)
         {
@@ -86,7 +129,7 @@ public sealed class PlayerAttack : MonoBehaviour
         }
 
         rangeDisplay.transform.position = center;
-        rangeDisplay.transform.localScale = new Vector3(attackSize.x, attackSize.y, 1f);
+        rangeDisplay.transform.localScale = new Vector3(size.x, size.y, 1f);
         rangeDisplay.enabled = true;
         rangeVisibleUntil = now + RangeDisplayDuration;
     }

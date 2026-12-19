@@ -6,6 +6,8 @@ public sealed class EnemyHealth : MonoBehaviour
 {
     [SerializeField, Min(1)] private int maxHealth = 3;
     [SerializeField] private int currentHealth = 3;
+    [SerializeField, Min(0)] private int experienceReward = 10;
+    [SerializeField] private GameObject dropItemPrefab;
     [SerializeField, Min(0f)] private float knockbackSpeed = 3f;
     [SerializeField, Min(0f)] private float knockbackDuration = 0.12f;
 
@@ -36,20 +38,42 @@ public sealed class EnemyHealth : MonoBehaviour
         damageBlink?.Stop();
     }
 
-    public void TakeDamage(int amount, int direction)
+    public bool Defeat(PlayerProgression attacker, Vector3? dropPosition = null)
+    {
+        if (currentHealth == 0)
+        {
+            return false;
+        }
+
+        currentHealth = 0;
+        if (attacker != null)
+        {
+            attacker.GainExperience(experienceReward);
+        }
+
+        if (dropItemPrefab != null)
+        {
+            Instantiate(dropItemPrefab, dropPosition ?? transform.position, Quaternion.identity);
+        }
+
+        Destroy(gameObject);
+        return true;
+    }
+
+    public void TakeDamage(int amount, int direction, PlayerProgression attacker = null)
     {
         if (amount <= 0 || currentHealth == 0)
         {
             return;
         }
 
-        currentHealth = Mathf.Max(0, currentHealth - amount);
-        if (currentHealth == 0)
+        if (amount >= currentHealth)
         {
-            Destroy(gameObject);
+            Defeat(attacker);
             return;
         }
 
+        currentHealth -= amount;
         double now = Time.timeAsDouble;
         if (isActiveAndEnabled)
         {

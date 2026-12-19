@@ -22,25 +22,35 @@ public sealed class EnemyRun : MonoBehaviour
     {
         Approaching,
         Preparing,
-        Charging
+        Charging,
+        Slipped
     }
 
     private const float HorizontalDeadZone = 0.05f;
+    private static readonly Quaternion SlippedRotation = Quaternion.Euler(0f, 0f, 90f);
 
     private Rigidbody2D body;
+    private Collider2D bodyCollider;
     private CharacterCollision2D characterCollision;
     private Vector3 visualRestPosition;
+    private Quaternion visualRestRotation;
+    private Vector3 visualRestScale;
+    private SpriteRenderer visualSprite;
     private SpriteRenderer rootSprite;
-    private SpriteRenderer shakeSprite;
-    private bool usingShakeSprite;
+    private SpriteRenderer effectSprite;
+    private bool usingEffectSprite;
     private bool originalRenderingOff;
+    private bool showingSlipPose;
     private State state;
     private double stateEndsAt;
     private float chargeVelocity;
 
+    public bool IsSlipped => state == State.Slipped;
+
     private void Awake()
     {
         body = GetComponent<Rigidbody2D>();
+        bodyCollider = GetComponent<Collider2D>();
         body.constraints |= RigidbodyConstraints2D.FreezeRotation;
         characterCollision = new CharacterCollision2D(body, isPlayer: false);
         if (!IsVisualChild(visual))
@@ -49,8 +59,8 @@ public sealed class EnemyRun : MonoBehaviour
             if (sprite != null && sprite.transform == transform)
             {
                 rootSprite = sprite;
-                shakeSprite = CreateShakeSprite(sprite);
-                visual = shakeSprite.transform;
+                effectSprite = CreateEffectSprite(sprite);
+                visual = effectSprite.transform;
             }
             else
             {
@@ -61,6 +71,9 @@ public sealed class EnemyRun : MonoBehaviour
         if (visual != null)
         {
             visualRestPosition = visual.localPosition;
+            visualRestRotation = visual.localRotation;
+            visualRestScale = visual.localScale;
+            visualSprite = visual.GetComponentInChildren<SpriteRenderer>();
         }
     }
 
@@ -71,10 +84,10 @@ public sealed class EnemyRun : MonoBehaviour
             candidate.GetComponentInChildren<Rigidbody2D>(true) == null;
     }
 
-    private SpriteRenderer CreateShakeSprite(SpriteRenderer source)
+    private SpriteRenderer CreateEffectSprite(SpriteRenderer source)
     {
         // Keep the original renderer on the physics object for existing scenes.
-        GameObject child = new GameObject("Windup Sprite");
+        GameObject child = new GameObject("Enemy Effect Sprite");
         child.layer = source.gameObject.layer;
         child.transform.SetParent(transform, false);
 
@@ -110,6 +123,26 @@ public sealed class EnemyRun : MonoBehaviour
         body.linearVelocity = velocity;
     }
 
+    public bool TrySlipOnOil(float duration)
+    {
+        if (!isActiveAndEnabled || IsSlipped)
+        {
+            return false;
+        }
+
+        Vector2 velocity = body.linearVelocity;
+        if (Mathf.Abs(velocity.x) <= HorizontalDeadZone || Mathf.Abs(velocity.y) > 0.2f)
+        {
+            return false;
+        }
+
+        state = State.Slipped;
+        stateEndsAt = Time.fixedTimeAsDouble + duration;
+        velocity.x = 0f;
+        body.linearVelocity = velocity;
+        return true;
+    }
+
     private void LateUpdate()
     {
         if (visual == null)
@@ -118,9 +151,9 @@ public sealed class EnemyRun : MonoBehaviour
         }
 
         bool shaking = state == State.Preparing;
-        if (shakeSprite != null && rootSprite != null)
+        if (effectSprite != null && rootSprite != null)
         {
-            UpdateShakeSprite(shaking);
+            UpdateEffectSprite(shaking || IsSlipped);
         }
 
         float offset = 0f;
@@ -132,57 +165,87 @@ public sealed class EnemyRun : MonoBehaviour
         }
 
         visual.localPosition = visualRestPosition + Vector3.right * offset;
+        if (IsSlipped)
+        {
+            visual.localRotation = visualRestRotation * SlippedRotation;
+            visual.localScale = Vector3.Scale(visualRestScale, new Vector3(0.55f, 1f, 1f));
+            if (visualSprite != null)
+            {
+                visual.position += Vector3.up * (bodyCollider.bounds.min.y - visualSprite.bounds.min.y);
+            }
+            showingSlipPose = true;
+        }
+        else
+        {
+            ResetSlipPose();
+        }
     }
 
-    private void UpdateShakeSprite(bool shaking)
+    private void ResetSlipPose()
     {
-        if (!shaking)
+        if (showingSlipPose)
         {
-            if (usingShakeSprite)
+            visual.localRotation = visualRestRotation;
+            visual.localScale = visualRestScale;
+            showingSlipPose = false;
+        }
+    }
+
+    private void UpdateEffectSprite(bool visible)
+    {
+        if (!visible)
+        {
+            if (usingEffectSprite)
             {
                 rootSprite.forceRenderingOff = originalRenderingOff;
-                shakeSprite.enabled = false;
-                usingShakeSprite = false;
+                effectSprite.enabled = false;
+                usingEffectSprite = false;
             }
             return;
         }
 
-        if (!usingShakeSprite)
+        if (!usingEffectSprite)
         {
             originalRenderingOff = rootSprite.forceRenderingOff;
             rootSprite.forceRenderingOff = true;
-            usingShakeSprite = true;
+            usingEffectSprite = true;
         }
 
-        shakeSprite.sprite = rootSprite.sprite;
-        shakeSprite.color = rootSprite.color;
-        shakeSprite.flipX = rootSprite.flipX;
-        shakeSprite.flipY = rootSprite.flipY;
-        if (shakeSprite.drawMode != SpriteDrawMode.Simple)
+        effectSprite.sprite = rootSprite.sprite;
+        effectSprite.color = rootSprite.color;
+        effectSprite.flipX = rootSprite.flipX;
+        effectSprite.flipY = rootSprite.flipY;
+        if (effectSprite.drawMode != SpriteDrawMode.Simple)
         {
-            shakeSprite.size = rootSprite.size;
+            effectSprite.size = rootSprite.size;
         }
-        shakeSprite.enabled = rootSprite.enabled && !originalRenderingOff;
+        effectSprite.enabled = rootSprite.enabled && !originalRenderingOff;
     }
 
     private void OnDisable()
     {
-        if (shakeSprite != null && rootSprite != null)
+        if (effectSprite != null && rootSprite != null)
         {
-            UpdateShakeSprite(false);
+            UpdateEffectSprite(false);
         }
 
         if (visual != null)
         {
             visual.localPosition = visualRestPosition;
+            ResetSlipPose();
+        }
+
+        if (IsSlipped)
+        {
+            state = State.Approaching;
         }
     }
 
     private void OnDestroy()
     {
-        if (shakeSprite != null)
+        if (effectSprite != null)
         {
-            Destroy(shakeSprite.gameObject);
+            Destroy(effectSprite.gameObject);
         }
     }
 
@@ -236,6 +299,13 @@ public sealed class EnemyRun : MonoBehaviour
                     return chargeVelocity;
                 }
                 state = State.Approaching;
+                break;
+
+            case State.Slipped:
+                if (now >= stateEndsAt)
+                {
+                    state = State.Approaching;
+                }
                 break;
         }
 
