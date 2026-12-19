@@ -15,6 +15,6 @@ public sealed class CookingResultController : MonoBehaviour
 
         Button backButton = GameObject.Find("BackToSelectButton")?.GetComponent<Button>();
         if (backButton != null)
-            backButton.onClick.AddListener(() => SceneManager.LoadScene("SelecScene"));
+            backButton.onClick.AddListener(() => SceneManager.LoadScene("TownScene"));
     }
 }

@@ -1,6 +1,7 @@
 
 using UnityEngine;
 using UnityEngine.InputSystem;
+using UnityEngine.SceneManagement;  // シーン切り替えに必要
 
 public class TemporaryPlayer : MonoBehaviour
 {
@@ -117,17 +118,8 @@ public class TemporaryPlayer : MonoBehaviour
                 }
                 else if (name == "CookingPlace")
                 {
-                    // 調理場メニューを開く
-                    isCookingMenuOpen = true;
-
-                    // メニューを表示
-                    cookingMenu.SetActive(true);
-
-                    // 仮メッセージを表示
-                    message = "調理場を開きました！";
-
-                    // メッセージを3秒表示
-                    messageTimer = 1f;
+                    // 友達の作った調理シーンへ移動
+                    SceneManager.LoadScene("SelecScene");
                 }
                 else if (name == "BulletinBoard")
                 {
