@@ -1,258 +1,258 @@
 
 using UnityEngine;
 using UnityEngine.InputSystem;
-using UnityEngine.SceneManagement;  // ƒV[ƒ“Ø‚è‘Ö‚¦‚É•K—v
+using UnityEngine.SceneManagement;  // ï¿½Vï¿½[ï¿½ï¿½ï¿½Ø‚ï¿½Ö‚ï¿½ï¿½É•Kï¿½v
 
 public class TemporaryPlayer : MonoBehaviour
 {
-    // ˆÚ“®‘¬“x
+    // ï¿½Ú“ï¿½ï¿½ï¿½ï¿½x
     [SerializeField] private float moveSpeed = 5f;
 
     // Rigidbody2D
     private Rigidbody2D rb;
 
-    // ˆÚ“®•ûŒü
+    // ï¿½Ú“ï¿½ï¿½ï¿½ï¿½ï¿½
     private float moveInput;
 
 
-    // Œš•¨‚ğ’²‚×‚ç‚ê‚é‹——£
+    // ï¿½ï¿½ï¿½ï¿½ï¿½ğ’²‚×‚ï¿½ï¿½é‹—ï¿½ï¿½
     [SerializeField] private float interactDistance = 2f;
 
-    // ’²‚×‚ç‚ê‚éŒš•¨
+    // ï¿½ï¿½ï¿½×‚ï¿½ï¿½éŒšï¿½ï¿½
     private Building nearbyBuilding;
 
 
-    // ’²‚×‚½‚Æ‚«‚É•\¦‚·‚éƒƒbƒZ[ƒW
+    // ï¿½ï¿½ï¿½×‚ï¿½ï¿½Æ‚ï¿½ï¿½É•\ï¿½ï¿½ï¿½ï¿½ï¿½éƒï¿½bï¿½Zï¿½[ï¿½W
     private string message = "";
 
-    // ƒƒbƒZ[ƒW‚Ì•\¦ŠÔ
+    // ï¿½ï¿½ï¿½bï¿½Zï¿½[ï¿½Wï¿½Ì•\ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½
     private float messageTimer = 0f;
 
 
 
-    // Å‘åHP
+    // ï¿½Å‘ï¿½HP
     [SerializeField] private int maxHP = 100;
 
-    // Œ»İ‚ÌHP
+    // ï¿½ï¿½ï¿½İ‚ï¿½HP
     private int currentHP = 100;
 
 
 
-    // ©‘îƒƒjƒ…[‚ÌƒIƒuƒWƒFƒNƒg
+    // ï¿½ï¿½ï¿½îƒï¿½jï¿½ï¿½ï¿½[ï¿½ÌƒIï¿½uï¿½Wï¿½Fï¿½Nï¿½g
     [SerializeField] private GameObject homeMenu;
 
-    // ©‘îƒƒjƒ…[‚ªŠJ‚¢‚Ä‚¢‚é‚©
+    // ï¿½ï¿½ï¿½îƒï¿½jï¿½ï¿½ï¿½[ï¿½ï¿½ï¿½Jï¿½ï¿½ï¿½Ä‚ï¿½ï¿½é‚©
     private bool isHomeMenuOpen = false;
 
-    // ƒƒjƒ…[‚Ì‘I‘ğ”Ô†
+    // ï¿½ï¿½ï¿½jï¿½ï¿½ï¿½[ï¿½Ì‘Iï¿½ï¿½Ôï¿½
     private int homeMenuSelect = 0;
 
 
-    // ’²—êƒƒjƒ…[‚ÌƒIƒuƒWƒFƒNƒg
+    // ï¿½ï¿½ï¿½ï¿½ï¿½êƒï¿½jï¿½ï¿½ï¿½[ï¿½ÌƒIï¿½uï¿½Wï¿½Fï¿½Nï¿½g
     [SerializeField] private GameObject cookingMenu;
 
-    // ’²—êƒƒjƒ…[‚ªŠJ‚¢‚Ä‚¢‚é‚©
+    // ï¿½ï¿½ï¿½ï¿½ï¿½êƒï¿½jï¿½ï¿½ï¿½[ï¿½ï¿½ï¿½Jï¿½ï¿½ï¿½Ä‚ï¿½ï¿½é‚©
     private bool isCookingMenuOpen = false;
 
 
-    // ƒXƒe[ƒW‘I‘ğ‰æ–Ê‚ÌŠÇ—
+    // ï¿½Xï¿½eï¿½[ï¿½Wï¿½Iï¿½ï¿½ï¿½ï¿½Ê‚ÌŠÇ—ï¿½
     [SerializeField] private StageSelectManager stageSelectManager;
 
 
 
-    // ‰Šú‰»
+    // ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½
     private void Start()
     {
-        // Rigidbody2D‚ğæ“¾
+        // Rigidbody2Dï¿½ï¿½ï¿½æ“¾
         rb = GetComponent<Rigidbody2D>();
 
-        // ©‘îƒƒjƒ…[‚ğÅ‰‚Í”ñ•\¦‚É‚·‚é
+        // ï¿½ï¿½ï¿½îƒï¿½jï¿½ï¿½ï¿½[ï¿½ï¿½ï¿½Åï¿½ï¿½Í”ï¿½\ï¿½ï¿½ï¿½É‚ï¿½ï¿½ï¿½
         homeMenu.SetActive(false);
 
-        // ’²—êƒƒjƒ…[‚ğÅ‰‚Í”ñ•\¦‚É‚·‚é
+        // ï¿½ï¿½ï¿½ï¿½ï¿½êƒï¿½jï¿½ï¿½ï¿½[ï¿½ï¿½ï¿½Åï¿½ï¿½Í”ï¿½\ï¿½ï¿½ï¿½É‚ï¿½ï¿½ï¿½
         cookingMenu.SetActive(false);
     }
 
-    // ƒL[“ü—Í
+    // ï¿½Lï¿½[ï¿½ï¿½ï¿½ï¿½
     private void Update()
     {
         moveInput = 0f;
 
-        // ¶ˆÚ“®
+        // ï¿½ï¿½ï¿½Ú“ï¿½
         if (Keyboard.current.leftArrowKey.isPressed ||
             Keyboard.current.aKey.isPressed)
         {
             moveInput = -1f;
         }
 
-        // ‰EˆÚ“®
+        // ï¿½Eï¿½Ú“ï¿½
         if (Keyboard.current.rightArrowKey.isPressed ||
             Keyboard.current.dKey.isPressed)
         {
             moveInput = 1f;
         }
 
-        // ‹ß‚­‚ÉŒš•¨‚ª‚ ‚é‚©Šm”F
+        // ï¿½ß‚ï¿½ï¿½ÉŒï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½é‚©ï¿½mï¿½F
         CheckNearbyBuilding();
 
-        // EƒL[‚ª‰Ÿ‚³‚ê‚½‚©Šm”F
+        // Eï¿½Lï¿½[ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ê‚½ï¿½ï¿½ï¿½mï¿½F
         if (Keyboard.current.eKey.wasPressedThisFrame)
         {
-            // ‹ß‚­‚ÉŒš•¨‚ª‚ ‚é‚©Šm”F
+            // ï¿½ß‚ï¿½ï¿½ÉŒï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½é‚©ï¿½mï¿½F
             if (nearbyBuilding != null)
             {
-                // Œš•¨‚Ì–¼‘O‚ğæ“¾
+                // ï¿½ï¿½ï¿½ï¿½ï¿½Ì–ï¿½ï¿½Oï¿½ï¿½ï¿½æ“¾
                 string name = nearbyBuilding.GetBuildingName();
 
-                // Œš•¨‚²‚Æ‚Éˆ—‚ğ•ª‚¯‚é
+                // ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Æ‚Éï¿½ï¿½ï¿½ï¿½ğ•ª‚ï¿½ï¿½ï¿½
                 if (name == "Home")
                 {
-                    // ƒƒjƒ…[‚ÌŠJ•Â‚ğØ‚è‘Ö‚¦‚é
+                    // ï¿½ï¿½ï¿½jï¿½ï¿½ï¿½[ï¿½ÌŠJï¿½Â‚ï¿½Ø‚ï¿½Ö‚ï¿½ï¿½ï¿½
                     isHomeMenuOpen = !isHomeMenuOpen;
 
-                    // Å‰‚Í‰ñ•œ‚ğ‘I‘ğ
+                    // ï¿½Åï¿½ï¿½Í‰ñ•œ‚ï¿½Iï¿½ï¿½
                     homeMenuSelect = 0;
 
-                    // HomeMenu‚Ì•\¦‚ğØ‚è‘Ö‚¦‚é
+                    // HomeMenuï¿½Ì•\ï¿½ï¿½ï¿½ï¿½Ø‚ï¿½Ö‚ï¿½ï¿½ï¿½
                     homeMenu.SetActive(isHomeMenuOpen);
                 }
                 else if (name == "CookingPlace")
                 {
-                    // —F’B‚Ìì‚Á‚½’²—ƒV[ƒ“‚ÖˆÚ“®
+                    // ï¿½Fï¿½Bï¿½Ìï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Vï¿½[ï¿½ï¿½ï¿½ÖˆÚ“ï¿½
                     SceneManager.LoadScene("SelecScene");
                 }
                 else if (name == "BulletinBoard")
                 {
-                    // ƒXƒe[ƒW‘I‘ğ‰æ–Ê‚ğŠJ‚­
+                    // ï¿½Xï¿½eï¿½[ï¿½Wï¿½Iï¿½ï¿½ï¿½ï¿½Ê‚ï¿½ï¿½Jï¿½ï¿½
                     stageSelectManager.OpenStageSelect();
                 }
                 else
                 {
-                    message = "’m‚ç‚È‚¢Œš•¨F" + name;
+                    message = "ï¿½mï¿½ï¿½È‚ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½F" + name;
                 }
 
-                // ƒƒbƒZ[ƒW‚Ì•\¦ŠÔ‚ğİ’è
+                // ï¿½ï¿½ï¿½bï¿½Zï¿½[ï¿½Wï¿½Ì•\ï¿½ï¿½ï¿½ï¿½ï¿½Ô‚ï¿½İ’ï¿½
                 messageTimer = 3f;
             }
         }
 
-        // ƒƒbƒZ[ƒW‚ª•\¦‚³‚ê‚Ä‚¢‚éŠÔ
+        // ï¿½ï¿½ï¿½bï¿½Zï¿½[ï¿½Wï¿½ï¿½ï¿½\ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Ä‚ï¿½ï¿½ï¿½ï¿½
         if (messageTimer > 0f)
         {
-            // Œo‰ßŠÔ•ªƒ^ƒCƒ}[‚ğŒ¸‚ç‚·
+            // ï¿½oï¿½ßï¿½ï¿½Ô•ï¿½ï¿½^ï¿½Cï¿½}ï¿½[ï¿½ï¿½ï¿½ï¿½ï¿½ç‚·
             messageTimer -= Time.deltaTime;
         }
 
-        // ƒ^ƒCƒ}[‚ªI—¹‚µ‚½‚ç
+        // ï¿½^ï¿½Cï¿½}ï¿½[ï¿½ï¿½ï¿½Iï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½
         if (messageTimer <= 0f)
         {
-            // ƒƒbƒZ[ƒW‚ğÁ‚·
+            // ï¿½ï¿½ï¿½bï¿½Zï¿½[ï¿½Wï¿½ï¿½ï¿½ï¿½ï¿½ï¿½
             message = "";
         }
 
-        // HomeMenuOpen‚ªŠJ‚¢‚Ä‚¢‚éê‡
+        // HomeMenuOpenï¿½ï¿½ï¿½Jï¿½ï¿½ï¿½Ä‚ï¿½ï¿½ï¿½ê‡
         if (isHomeMenuOpen)
         {
-            // ƒƒjƒ…[‘€ì‚Ìˆ—
+            // ï¿½ï¿½ï¿½jï¿½ï¿½ï¿½[ï¿½ï¿½ï¿½ï¿½Ìï¿½ï¿½ï¿½
 
-            // EscƒL[‚Å•Â‚¶‚é
+            // Escï¿½Lï¿½[ï¿½Å•Â‚ï¿½ï¿½ï¿½
             if (Keyboard.current.escapeKey.wasPressedThisFrame)
             {
-                // ƒƒjƒ…[‚ğ•Â‚¶‚é
+                // ï¿½ï¿½ï¿½jï¿½ï¿½ï¿½[ï¿½ï¿½Â‚ï¿½ï¿½ï¿½
                 isHomeMenuOpen = false;
-                // •\¦‚ğÁ‚·
+                // ï¿½\ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½
                 homeMenu.SetActive(false);
             }
         }
 
-        // CookingMenu‚ªŠJ‚¢‚Ä‚¢‚éê‡
+        // CookingMenuï¿½ï¿½ï¿½Jï¿½ï¿½ï¿½Ä‚ï¿½ï¿½ï¿½ê‡
         if (isCookingMenuOpen)
         {
-            // EscƒL[‚Å•Â‚¶‚é
+            // Escï¿½Lï¿½[ï¿½Å•Â‚ï¿½ï¿½ï¿½
             if (Keyboard.current.escapeKey.wasPressedThisFrame)
             {
-                // ƒƒjƒ…[‚ğ•Â‚¶‚é
+                // ï¿½ï¿½ï¿½jï¿½ï¿½ï¿½[ï¿½ï¿½Â‚ï¿½ï¿½ï¿½
                 isCookingMenuOpen = false;
-                // •\¦‚ğÁ‚·
+                // ï¿½\ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½
                 cookingMenu.SetActive(false);
             }
         }
 
     }
 
-    // ˆÚ“®ˆ—
+    // ï¿½Ú“ï¿½ï¿½ï¿½ï¿½ï¿½
     private void FixedUpdate()
     {
-        // HomeMenu‚©CookingMenu‚ªŠJ‚¢‚Ä‚¢‚éŠÔ
+        // HomeMenuï¿½ï¿½CookingMenuï¿½ï¿½ï¿½Jï¿½ï¿½ï¿½Ä‚ï¿½ï¿½ï¿½ï¿½
         if (isHomeMenuOpen || isCookingMenuOpen)
         {
-            // ‰¡ˆÚ“®‚ğ~‚ß‚é
-            rb.velocity = new Vector2(
+            // ï¿½ï¿½ï¿½Ú“ï¿½ï¿½ï¿½ï¿½~ï¿½ß‚ï¿½
+            rb.linearVelocity = new Vector2(
                 0f,
-                rb.velocity.y
+                rb.linearVelocity.y
             );
         }
         else
         {
-            // ’Êí‚ÌˆÚ“®
-            rb.velocity = new Vector2(
+            // ï¿½Êï¿½ÌˆÚ“ï¿½
+            rb.linearVelocity = new Vector2(
                 moveInput * moveSpeed,
-                rb.velocity.y
+                rb.linearVelocity.y
             );
         }
     }
 
-    // ‹ß‚­‚É‚ ‚éŒš•¨‚ğ’T‚·
+    // ï¿½ß‚ï¿½ï¿½É‚ï¿½ï¿½éŒšï¿½ï¿½ï¿½ï¿½Tï¿½ï¿½
     private void CheckNearbyBuilding()
     {
-        // ‹ß‚­‚ÌŒš•¨‚ğˆê’UƒŠƒZƒbƒg
+        // ï¿½ß‚ï¿½ï¿½ÌŒï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Uï¿½ï¿½ï¿½Zï¿½bï¿½g
         nearbyBuilding = null;
 
-        // ƒvƒŒƒCƒ„[‚ÌüˆÍ‚É‚ ‚éCollider‚ğæ“¾
+        // ï¿½vï¿½ï¿½ï¿½Cï¿½ï¿½ï¿½[ï¿½Ìï¿½ï¿½Í‚É‚ï¿½ï¿½ï¿½Colliderï¿½ï¿½ï¿½æ“¾
         Collider2D[] colliders = Physics2D.OverlapCircleAll(
             transform.position,
             interactDistance
         );
 
-        // Œ©‚Â‚©‚Á‚½Collider‚ğˆê‚Â‚¸‚ÂŠm”F
+        // ï¿½ï¿½ï¿½Â‚ï¿½ï¿½ï¿½ï¿½ï¿½Colliderï¿½ï¿½ï¿½ï¿½Â‚ï¿½ï¿½ÂŠmï¿½F
         foreach (Collider2D col in colliders)
         {
-            // Collider‚É•t‚¢‚Ä‚¢‚éBuilding‚ğæ“¾
+            // Colliderï¿½É•tï¿½ï¿½ï¿½Ä‚ï¿½ï¿½ï¿½Buildingï¿½ï¿½ï¿½æ“¾
             Building building = col.GetComponent<Building>();
 
-            // Building‚ªŒ©‚Â‚©‚Á‚½ê‡
+            // Buildingï¿½ï¿½ï¿½ï¿½ï¿½Â‚ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ê‡
             if (building != null)
             {
-                // ’²‚×‚ç‚ê‚éŒš•¨‚Æ‚µ‚Ä•Û‘¶
+                // ï¿½ï¿½ï¿½×‚ï¿½ï¿½éŒšï¿½ï¿½ï¿½Æ‚ï¿½ï¿½Ä•Û‘ï¿½
                 nearbyBuilding = building;
                 break;
             }
         }
     }
 
-    // ’²‚×‚éˆÄ“à‚ğ•\¦
+    // ï¿½ï¿½ï¿½×‚ï¿½Ä“ï¿½ï¿½ï¿½\ï¿½ï¿½
     private void OnGUI()
     {
-        // ‹ß‚­‚ÉŒš•¨‚ª‚ ‚éê‡
+        // ï¿½ß‚ï¿½ï¿½ÉŒï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ê‡
         if (nearbyBuilding != null)
         {
             GUI.Label(
                 new Rect(20, 20, 300, 40),
-                "EƒL[F’²‚×‚é" + nearbyBuilding.GetBuildingName()
+                "Eï¿½Lï¿½[ï¿½Fï¿½ï¿½ï¿½×‚ï¿½" + nearbyBuilding.GetBuildingName()
             );
         }
 
-        // ƒƒjƒ…[‚ªŠJ‚¢‚Ä‚¢‚éê‡
+        // ï¿½ï¿½ï¿½jï¿½ï¿½ï¿½[ï¿½ï¿½ï¿½Jï¿½ï¿½ï¿½Ä‚ï¿½ï¿½ï¿½ê‡
         if (isHomeMenuOpen || isCookingMenuOpen)
         {
-            // •Â‚¶‚éˆÄ“à‚ğ•\¦
+            // ï¿½Â‚ï¿½ï¿½ï¿½Ä“ï¿½ï¿½ï¿½\ï¿½ï¿½
             GUI.Label(
                 new Rect(20, 100, 300, 40),
-                "EscƒL[‚Å•Â‚¶‚é"
+                "Escï¿½Lï¿½[ï¿½Å•Â‚ï¿½ï¿½ï¿½"
             );
         }
 
-        // ƒƒbƒZ[ƒW‚ª‚ ‚éê‡
+        // ï¿½ï¿½ï¿½bï¿½Zï¿½[ï¿½Wï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ê‡
         if (message != "")
         {
             GUI.Label(
@@ -262,22 +262,22 @@ public class TemporaryPlayer : MonoBehaviour
         }
     }
 
-    // HP‚ğ‰ñ•œ‚·‚é
+    // HPï¿½ï¿½ï¿½ñ•œ‚ï¿½ï¿½ï¿½
     public void RecoverHP(int amount)
     {
-        // HP‚ğ‰ñ•œ
+        // HPï¿½ï¿½ï¿½ï¿½
         currentHP += amount;
 
-        // Å‘åHP‚ğ’´‚¦‚È‚¢‚æ‚¤‚É‚·‚é
+        // ï¿½Å‘ï¿½HPï¿½ğ’´‚ï¿½ï¿½È‚ï¿½ï¿½æ‚¤ï¿½É‚ï¿½ï¿½ï¿½
         if (currentHP > maxHP)
         {
             currentHP = maxHP;
         }
 
-        // ‰ñ•œŒ‹‰Ê‚ğ•\¦
-        message = amount + "‰ñ•œ‚µ‚½I Œ»İ‚ÌHPF" + currentHP;
+        // ï¿½ñ•œŒï¿½ï¿½Ê‚ï¿½\ï¿½ï¿½
+        message = amount + "ï¿½ñ•œ‚ï¿½ï¿½ï¿½ï¿½I ï¿½ï¿½ï¿½İ‚ï¿½HPï¿½F" + currentHP;
 
-        // ƒƒbƒZ[ƒW‚ğ3•b•\¦
+        // ï¿½ï¿½ï¿½bï¿½Zï¿½[ï¿½Wï¿½ï¿½3ï¿½bï¿½\ï¿½ï¿½
         messageTimer = 3f;
     }
 
