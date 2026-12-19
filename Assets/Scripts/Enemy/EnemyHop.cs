@@ -10,6 +10,7 @@ public class EnemyHop : MonoBehaviour
     [SerializeField, Min(0f)] private float jumpSpeed = 8f;
     [SerializeField, Min(0f)] private float moveSpeed = 4f;
     [SerializeField, Min(0f)] private float groundPause = 0.35f;
+    [SerializeField, Min(0.1f)] private float activationDistance = 6f;
 
     private const float GroundProbeHeight = 0.12f;
     private const float HorizontalDeadZone = 0.05f;
@@ -21,6 +22,7 @@ public class EnemyHop : MonoBehaviour
     private ContactFilter2D groundFilter;
     private float pauseRemaining;
     private bool isHopping;
+    private EnemyActivation activation;
 
     protected void Awake()
     {
@@ -53,13 +55,15 @@ public class EnemyHop : MonoBehaviour
 
     protected void FixedUpdate()
     {
-        if (player == null)
+        Vector2 velocity = body.linearVelocity;
+        if (!activation.Check(ref player, body.position, activationDistance) || player == null)
         {
+            body.linearVelocity = new Vector2(0f, velocity.y);
             return;
         }
 
         body.gravityScale = Mathf.Max(1f, player.gravityScale * gravityMultiplier);
-        Vector2 velocity = body.linearVelocity;
+
         float offset = player.position.x - body.position.x;
         bool grounded = velocity.y <= 0.1f && HasGroundBelow();
         if (grounded)

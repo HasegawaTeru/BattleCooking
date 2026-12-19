@@ -15,6 +15,7 @@ public sealed class EnemyFish : MonoBehaviour
     [SerializeField, Min(0.01f)] private float maximumDiveDistance = 12f;
     [SerializeField, Min(0f)] private float stuckDuration = 1.5f;
     [SerializeField, Min(0.01f)] private float riseSpeed = 4.5f;
+    [SerializeField, Min(0.1f)] private float activationDistance = 6f;
 
     private enum State { Searching, Diving, Stuck, Returning }
 
@@ -30,6 +31,7 @@ public sealed class EnemyFish : MonoBehaviour
     private double stuckUntil;
     private bool facingLeft;
     private Quaternion visualRestRotation;
+    private EnemyActivation activation;
 
     private void Awake()
     {
@@ -72,6 +74,12 @@ public sealed class EnemyFish : MonoBehaviour
 
     private void FixedUpdate()
     {
+        if (!activation.Check(ref player, body.position, activationDistance))
+        {
+            body.linearVelocity = Vector2.zero;
+            return;
+        }
+
         if (health.IsKnockedBack)
         {
             body.linearVelocity = new Vector2(body.linearVelocity.x, 0f);

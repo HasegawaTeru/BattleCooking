@@ -17,6 +17,7 @@ public sealed class EnemyRun : MonoBehaviour
     private Transform visual;
     [SerializeField, Min(0f)] private float shakeAmplitude = 0.12f;
     [SerializeField, Min(0f)] private float shakesPerSecond = 12f;
+    [SerializeField, Min(0.1f)] private float activationDistance = 6f;
 
     private enum State
     {
@@ -44,6 +45,7 @@ public sealed class EnemyRun : MonoBehaviour
     private State state;
     private double stateEndsAt;
     private float chargeVelocity;
+    private EnemyActivation activation;
 
     public bool IsSlipped => state == State.Slipped;
 
@@ -119,7 +121,10 @@ public sealed class EnemyRun : MonoBehaviour
     private void FixedUpdate()
     {
         Vector2 velocity = body.linearVelocity;
-        velocity.x = characterCollision.LimitHorizontalSpeed(GetHorizontalSpeed(Time.fixedTimeAsDouble));
+        bool canMove = activation.Check(ref player, body.position, activationDistance);
+        velocity.x = canMove || IsSlipped
+            ? characterCollision.LimitHorizontalSpeed(GetHorizontalSpeed(Time.fixedTimeAsDouble))
+            : 0f;
         body.linearVelocity = velocity;
     }
 
