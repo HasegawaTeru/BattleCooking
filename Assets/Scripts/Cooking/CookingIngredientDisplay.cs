@@ -1,3 +1,9 @@
+// ============================================================
+// 必要な食材の表示（CookingIngredientDisplay）
+// 選んだ料理に必要な食材だけをパネルに表示し、足りない食材はアイコンを新しく作る。
+// ※元のコードは一切変更せず、日本語コメントだけを追加した版。
+// ============================================================
+
 using System.Collections.Generic;
 using TMPro;
 using UnityEngine;
@@ -5,6 +11,7 @@ using UnityEngine.UI;
 
 public sealed class CookingIngredientDisplay : MonoBehaviour
 {
+    // 選んだ料理に必要な食材だけを表示し、並び位置をそろえる
     private void Awake()
     {
         DishRecipe recipe = DishCatalog.Selected;
@@ -50,6 +57,7 @@ public sealed class CookingIngredientDisplay : MonoBehaviour
             visibleIngredients[i].anchoredPosition = new Vector2(-18f, (visibleIngredients.Count - 1) * spacing * 0.5f - i * spacing);
     }
 
+    // パネルに無い食材のアイコン（色付き四角＋名前ラベル）を新しく作る
     private static RectTransform CreateIngredientIcon(Transform parent, string ingredient)
     {
         var item = new GameObject(ingredient, typeof(RectTransform), typeof(CanvasRenderer), typeof(Image));

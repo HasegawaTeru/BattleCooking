@@ -1,10 +1,10 @@
 fileFormatVersion: 2
-guid: e666fbe98cd57614c883dd0a6c7e6580
+guid: 8cfd0fa38b2ed3a449d95223c6a6898a
 TextureImporter:
   internalIDToNameTable:
   - first:
-      213: -6470653568274419442
-    second: Town_0
+      213: 4433539168102762298
+    second: Home_0
   externalObjects: {}
   serializedVersion: 13
   mipmaps:
@@ -102,13 +102,13 @@ TextureImporter:
     serializedVersion: 2
     sprites:
     - serializedVersion: 2
-      name: Town_0
+      name: Home_0
       rect:
         serializedVersion: 2
         x: 0
         y: 0
-        width: 1920
-        height: 1080
+        width: 1515
+        height: 1010
       alignment: 0
       pivot: {x: 0, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
@@ -117,8 +117,8 @@ TextureImporter:
       physicsShape: []
       tessellationDetail: -1
       bones: []
-      spriteID: e01b366dcde9336a0800000000000000
-      internalID: -6470653568274419442
+      spriteID: a37cb8c2268178d30800000000000000
+      internalID: 4433539168102762298
       vertices: []
       indices: 
       edges: []
@@ -137,7 +137,7 @@ TextureImporter:
     spriteCustomMetadata:
       entries: []
     nameFileIdTable:
-      Town_0: -6470653568274419442
+      Home_0: 4433539168102762298
   mipmapLimitGroupName: 
   pSDRemoveMatte: 0
   userData: 
